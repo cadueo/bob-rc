@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cérebro do Bob</title>
+<style>
+:root{--fundo:#05070f;--painel:rgba(14,19,34,.86);--borda:rgba(120,150,220,.18);--texto:#e8edf8;--fraco:#8a97b4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fundo);color:var(--texto);font:14px "Segoe UI",system-ui,sans-serif;overflow:hidden}
+canvas{display:block;position:fixed;inset:0;cursor:grab}
+canvas.arrasta{cursor:grabbing}
+#topo{position:fixed;left:22px;top:18px;pointer-events:none}
+#topo h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.5px;text-shadow:0 0 18px rgba(130,170,255,.55)}
+#topo .sub{color:var(--fraco);font-size:13px;margin-top:2px}
+#lado{position:fixed;right:16px;top:16px;bottom:16px;width:360px;background:var(--painel);backdrop-filter:blur(8px);
+  border:1px solid var(--borda);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+#busca{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--borda);background:rgba(5,8,18,.8);color:var(--texto);font-size:14px;outline:none}
+#busca:focus{border-color:rgba(130,170,255,.6);box-shadow:0 0 0 3px rgba(130,170,255,.15)}
+#legenda{display:flex;flex-wrap:wrap;gap:6px}
+.leg{display:flex;align-items:center;gap:6px;font-size:12px;padding:4px 8px;border-radius:20px;border:1px solid var(--borda);cursor:pointer;user-select:none}
+.leg i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.leg.off{opacity:.35}
+#resultados{font-size:12.5px;color:var(--fraco)}
+#lista{overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:2px}
+.item{padding:6px 8px;border-radius:8px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.item:hover{background:rgba(130,170,255,.1)}
+.item i{width:7px;height:7px;border-radius:50%;flex:none;transform:translateY(-1px)}
+.item small{color:var(--fraco)}
+#nota h2{font-size:15px;margin:0 0 4px;line-height:1.3}
+#nota .meta{color:var(--fraco);font-size:12px;margin-bottom:6px}
+#nota pre{white-space:pre-wrap;font:12.5px/1.5 "Segoe UI",sans-serif;color:#cdd5e6;margin:6px 0 0}
+#nota .viz{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#nota .viz span{font-size:11.5px;padding:2px 7px;border-radius:10px;border:1px solid var(--borda);cursor:pointer}
+#nota .viz span:hover{background:rgba(130,170,255,.12)}
+.chave{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fraco);user-select:none}
+#dica{position:fixed;left:22px;bottom:16px;color:var(--fraco);font-size:12px;pointer-events:none}
+#tip{position:fixed;pointer-events:none;background:rgba(8,12,24,.92);border:1px solid var(--borda);border-radius:8px;padding:5px 9px;font-size:12.5px;max-width:340px;display:none}
+@media (max-width:760px){#lado{left:12px;right:12px;top:auto;height:46%;width:auto}#topo h1{font-size:20px}#dica{display:none}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="topo"><h1>🧠 Cérebro do Bob</h1><div class="sub" id="sub"></div></div>
+<div id="lado">
+  <input id="busca" placeholder="Pesquisar no cérebro… (ex.: NF-e, DF, Teams, request)" autocomplete="off">
+  <div id="legenda"></div>
+  <label class="chave"><input type="checkbox" id="textos"> mostrar o texto das notas (desligado = modo apresentação)</label>
+  <div id="resultados"></div>
+  <div id="lista"></div>
+</div>
+<div id="tip"></div>
+<div id="dica">roda do mouse: zoom · arrastar: mover · clique: abrir a sinapse · duplo clique: voltar ao cérebro inteiro</div>
+<div id="carregando" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#cfd8ff;font:16px system-ui;z-index:50;background:#0b1026">Carregando o cérebro…</div>
+<script>
+
+async function carregarCerebro(){
+  const av=document.getElementById('carregando');let tok='';
+  try{tok=localStorage.getItem('bobrc_token')||''}catch(e){}
+  if(!tok){av.textContent='Abra antes o app Bob RC neste aparelho: a chave dele é que libera o cérebro.';return null}
+  try{const r=await fetch('https://api.github.com/repos/Cadueo/bob-rc-canal/contents/cerebro.json',
+      {cache:'no-store',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github.raw+json'}});
+    if(!r.ok){av.textContent=r.status===404?'O PC ainda não publicou o cérebro.':'O GitHub recusou ('+r.status+').';return null}
+    const d=await r.json();av.remove();return d}
+  catch(e){av.textContent='Sem conexão com o GitHub.';return null}
+}
+(async()=>{const D=await carregarCerebro();if(!D)return;
+
+const TIPOS={
+  projeto:{nome:'Projetos',cor:'#4FC3F7',lobo:'córtex'},
+  decisao:{nome:'Decisões',cor:'#FF6FA8',lobo:'córtex'},
+  aprendizado:{nome:'Aprendizados',cor:'#FFB74D',lobo:'córtex'},
+  memoria:{nome:'Memória do Bob',cor:'#B79CFF',lobo:'lobo temporal'},
+  regra:{nome:'Regras técnicas',cor:'#69F0AE',lobo:'cerebelo'},
+  guia:{nome:'Guias de método',cor:'#E6ECF7',lobo:'tronco'}};
+
+/* ---------- forma do cérebro (vista lateral, frente à esquerda) ---------- */
+const EL={CER:[0,-.08,1.0,.62],TEMP:[-.12,.3,.6,.24],CBL:[.58,.46,.34,.2],STEM:[.27,.68,.08,.22]};
+const den=(e,x,y)=>((x-e[0])/e[2])**2+((y-e[1])/e[3])**2;
+const dentro=(e,x,y,f=1)=>den(e,x,y)<f;
+const REG={
+  projeto:(x,y)=>dentro(EL.CER,x,y,.93)&&y<.1&&!dentro(EL.TEMP,x,y,1.25),
+  memoria:(x,y)=>dentro(EL.TEMP,x,y,.9),
+  regra:(x,y)=>dentro(EL.CBL,x,y,.85),
+  guia:(x,y)=>dentro(EL.STEM,x,y,.8)};
+REG.decisao=REG.aprendizado=REG.projeto;
+
+/* ---------- aleatório com semente (o desenho é sempre o mesmo) ---------- */
+let sem=7;const rnd=()=>(sem=(sem*16807)%2147483647)/2147483647;
+const gauss=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(2*Math.PI*rnd());
+const sortear=(reg,tent=4000)=>{for(let i=0;i<tent;i++){const x=rnd()*2.1-1.05,y=rnd()*1.7-.8;if(reg(x,y))return[x,y]}return[0,0]};
+
+/* ---------- grafo ---------- */
+const N=D.nos, byId=new Map(N.map((n,i)=>[n.id,i]));
+const E=D.arestas.map(([a,b])=>[byId.get(a),byId.get(b)]).filter(e=>e[0]!=null&&e[1]!=null);
+const viz=N.map(()=>[]);E.forEach(([a,b],k)=>{viz[a].push(k);viz[b].push(k)});
+N.forEach((n,i)=>{n.i=i;n.grau=viz[i].length;n.r=1.6+Math.sqrt(n.grau)*.9;n.fase=rnd()*6.28;n.flash=0;n.cor=TIPOS[n.tipo].cor});
+
+/* agrupa: cada projeto (com decisões e aprendizados) e cada tema da memória vira um aglomerado */
+const grupos=new Map();
+N.forEach(n=>{const k=(n.tipo==='regra'||n.tipo==='guia')?n.tipo:(n.tipo==='memoria'?'m:'+n.g:'p:'+n.g);
+  if(!grupos.has(k))grupos.set(k,{reg:REG[n.tipo],nos:[]});grupos.get(k).nos.push(n)});
+const centros=[];
+[...grupos.values()].sort((a,b)=>b.nos.length-a.nos.length).forEach(g=>{
+  if(g.reg===REG.regra||g.reg===REG.guia){g.c=null;return}
+  let melhor=null,md=-1;
+  for(let t=0;t<40;t++){const c=sortear(g.reg);const d=centros.filter(o=>o.reg===g.reg).reduce((m,o)=>Math.min(m,Math.hypot(c[0]-o.c[0],c[1]-o.c[1])-o.s),9);if(d>md){md=d;melhor=c}}
+  g.c=melhor;g.s=.02+.011*Math.sqrt(g.nos.length);centros.push(g)});
+grupos.forEach(g=>g.nos.forEach(n=>{
+  let p=null;
+  if(g.c){for(let t=0;t<60;t++){const x=g.c[0]+gauss()*g.s,y=g.c[1]+gauss()*g.s*.8;if(g.reg(x,y)){p=[x,y];break}}}
+  if(!p)p=sortear(g.reg);n.x=p[0];n.y=p[1];
+  if(n.tipo==='projeto'&&g.c){n.x=g.c[0];n.y=g.c[1]}}));
+/* afasta quem ficou em cima do outro, sem sair do lobo */
+for(let it=0;it<45;it++){
+  const cel=.03,grade=new Map();
+  N.forEach(n=>{const k=Math.floor(n.x/cel)+','+Math.floor(n.y/cel);(grade.get(k)||grade.set(k,[]).get(k)).push(n)});
+  N.forEach(n=>{const cx=Math.floor(n.x/cel),cy=Math.floor(n.y/cel);let fx=0,fy=0;
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)(grade.get((cx+i)+','+(cy+j))||[]).forEach(o=>{
+      if(o===n)return;const dx=n.x-o.x,dy=n.y-o.y,d=Math.hypot(dx,dy)||1e-4,min=.016;
+      if(d<min){fx+=dx/d*(min-d)*.5;fy+=dy/d*(min-d)*.5}});
+    const nx=n.x+fx,ny=n.y+fy;if(REG[n.tipo](nx,ny)){n.x=nx;n.y=ny}})}
+
+/* ---------- tela ---------- */
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+let W,H,dpr,cam={x:0,y:.05,s:1},alvoCam=null,base=1;
+function tamanho(){dpr=Math.min(devicePixelRatio||1,1.25);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  const livre=W>760?W-400:W;base=Math.min(livre/2.35,(W>760?H:H*.54)/1.85);if(!alvoCam&&cam.s===1)cam.x=W>760?.18:0}
+addEventListener('resize',tamanho);tamanho();
+const tela=(x,y)=>[((x-cam.x)*base*cam.s)+W/2-(W>760?0:0),((y-cam.y)*base*cam.s)+(W>760?H/2:H*.27)];
+const mundo=(sx,sy)=>[(sx-W/2)/(base*cam.s)+cam.x,(sy-(W>760?H/2:H*.27))/(base*cam.s)+cam.y];
+
+/* silhueta pré-desenhada (contorno com brilho + giros) */
+const SIL=document.createElement('canvas'),SU=700;SIL.width=2.4*SU;SIL.height=2*SU;
+(function(){const g=SIL.getContext('2d');g.translate(1.2*SU,.95*SU);g.scale(SU,SU);
+  const forma=()=>{g.beginPath();Object.values(EL).forEach(e=>{g.moveTo(e[0]+e[2],e[1]);g.ellipse(e[0],e[1],e[2],e[3],0,0,6.283)})};
+  g.save();g.shadowColor='rgba(110,150,255,.55)';g.shadowBlur=60;forma();
+  const gr=g.createRadialGradient(-.1,-.1,.05,0,0,1.1);gr.addColorStop(0,'rgba(40,60,120,.32)');gr.addColorStop(1,'rgba(14,20,45,.18)');g.fillStyle=gr;g.fill('nonzero');g.restore();
+  g.save();forma();g.clip('nonzero');
+  sem=99;g.lineCap='round';
+  for(let k=0;k<170;k++){let [x,y]=sortear((x,y)=>dentro(EL.CER,x,y,.97)||dentro(EL.TEMP,x,y,.95));
+    let a=rnd()*6.28;g.beginPath();g.moveTo(x,y);
+    for(let s=0;s<26;s++){a+=(rnd()-.5)*1.3;x+=Math.cos(a)*.016;y+=Math.sin(a)*.016;g.lineTo(x,y)}
+    g.strokeStyle=`rgba(140,170,255,${.05+rnd()*.05})`;g.lineWidth=.006;g.stroke()}
+  for(let k=0;k<12;k++){g.beginPath();g.ellipse(EL.CBL[0],EL.CBL[1]+.15,EL.CBL[2]*(.4+k*.05),.08+k*.02,0,3.6,5.9);g.strokeStyle='rgba(120,240,190,.07)';g.lineWidth=.005;g.stroke()}
+  g.restore();
+})();
+sem=7;
+
+/* sprites de brilho por cor */
+const SPR={};
+function sprite(cor){if(SPR[cor])return SPR[cor];const c=document.createElement('canvas'),R=32;c.width=c.height=R*2;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(R,R,0,R,R,R);gr.addColorStop(0,'#fff');gr.addColorStop(.18,cor);gr.addColorStop(.45,cor+'55');gr.addColorStop(1,cor+'00');
+  g.fillStyle=gr;g.fillRect(0,0,R*2,R*2);return SPR[cor]=c}
+
+/* ---------- estado ---------- */
+let sel=null,hover=null,achados=null,oculto=new Set(),mostraTexto=false;
+const pulsos=[];
+function vivo(n){return !oculto.has(n.tipo)}
+function disparar(k,de){const [a,b]=E[k];const ini=de!=null?de:(rnd()<.5?a:b);pulsos.push({k,de:ini,para:ini===a?b:a,t:0,v:.016+Math.random()*.026,vida:3})}
+function novoPulso(){
+  let k;
+  if(achados&&achados.size&&Math.random()<.75){const arr=[...achados];const n=N[arr[Math.floor(Math.random()*arr.length)]];if(viz[n.i].length){k=viz[n.i][Math.floor(Math.random()*viz[n.i].length)];return disparar(k,n.i)}}
+  if(sel&&Math.random()<.6&&viz[sel.i].length){k=viz[sel.i][Math.floor(Math.random()*viz[sel.i].length)];return disparar(k,sel.i)}
+  k=Math.floor(Math.random()*E.length);if(vivo(N[E[k][0]])&&vivo(N[E[k][1]]))disparar(k)}
+
+/* ---------- desenho ---------- */
+let t0=performance.now(),ultimo=0,BG=null,BGk='';
+const P=N.map(()=>[0,0]);
+/* 03.12.2026 (Dú: "dá umas engasgadas"): o fundo, a silhueta, as 1.700 ligações e as 1.300 sinapses só são
+   redesenhados quando a câmera, a busca ou a seleção mudam (camada guardada). A cada quadro só entram por cima os
+   impulsos, as sinapses que acabaram de acender e os nomes. Antes tudo era redesenhado 30 vezes por segundo. */
+const CAM=document.createElement('canvas'),cc=CAM.getContext('2d');let chaveCam='',versao=0;
+function montarCamada(){
+  if(CAM.width!==cv.width||CAM.height!==cv.height){CAM.width=cv.width;CAM.height=cv.height}
+  cc.setTransform(dpr,0,0,dpr,0,0);
+  const BG=cc.createRadialGradient(W*.42,H*.45,0,W*.42,H*.45,Math.max(W,H)*.8);BG.addColorStop(0,'#0d1530');BG.addColorStop(1,'#03050b');cc.fillStyle=BG;cc.fillRect(0,0,W,H);
+  const k=base*cam.s,[ox,oy]=tela(0,0);
+  cc.save();cc.translate(ox,oy);cc.scale(k/SU,k/SU);cc.drawImage(SIL,-1.2*SU,-.95*SU);cc.restore();
+  for(let i=0;i<N.length;i++){const[x,y]=tela(N[i].x,N[i].y);P[i][0]=x;P[i][1]=y}
+  const foco=sel?new Set([sel.i,...viz[sel.i].map(e=>E[e][0]===sel.i?E[e][1]:E[e][0])]):null;
+  const apaga=n=>(achados&&!achados.has(n.i))||(foco&&!foco.has(n.i));
+  cc.lineWidth=.6;cc.strokeStyle='rgba(120,150,230,.08)';cc.beginPath();
+  E.forEach(([a,b])=>{const na=N[a],nb=N[b];if(!vivo(na)||!vivo(nb)||apaga(na)||apaga(nb))return;cc.moveTo(P[a][0],P[a][1]);cc.lineTo(P[b][0],P[b][1])});cc.stroke();
+  if(foco||achados){cc.lineWidth=1.1;cc.strokeStyle='rgba(170,200,255,.45)';cc.beginPath();
+    E.forEach(([a,b])=>{const na=N[a],nb=N[b];if(!vivo(na)||!vivo(nb))return;const ok=foco?(a===sel.i||b===sel.i):(achados.has(a)||achados.has(b));if(ok){cc.moveTo(P[a][0],P[a][1]);cc.lineTo(P[b][0],P[b][1])}});cc.stroke()}
+  cc.globalCompositeOperation='lighter';
+  const esc=Math.min(2.2,Math.max(.7,cam.s**.35));
+  N.forEach((n,i)=>{if(!vivo(n))return;cc.globalAlpha=apaga(n)?.12:.4+.4*((n.fase*7)%1);
+    const sz=n.r*esc*(n===sel?1.8:1)*6;cc.drawImage(sprite(n.cor),P[i][0]-sz/2,P[i][1]-sz/2,sz,sz)});
+  cc.globalAlpha=1;cc.globalCompositeOperation='source-over';
+  /* Dú, 03.12.2026: nome de cada área num balão FORA do cérebro, com uma linha apontando para dentro */
+  if(!sel&&!achados){
+    cc.font='600 12px Segoe UI';cc.textBaseline='middle';
+    [[-.32,-.42,-.78,-.84,'Projetos · córtex',TIPOS.projeto.cor],
+     [-.25,.32,-.98,.66,'Memória · lobo temporal',TIPOS.memoria.cor],
+     [.6,.5,.8,.9,'Regras · cerebelo',TIPOS.regra.cor],
+     [.27,.78,.02,.94,'Guias · tronco',TIPOS.guia.cor]].forEach(([ax,ay,lx,ly,txt,cor])=>{
+      const[a,b]=tela(ax,ay),[x,y]=tela(lx,ly);const w=cc.measureText(txt).width+18,hh=22;
+      cc.strokeStyle=cor;cc.globalAlpha=.55;cc.lineWidth=1;cc.beginPath();cc.moveTo(a,b);cc.lineTo(x,y);cc.stroke();
+      cc.globalAlpha=1;cc.fillStyle=cor;cc.beginPath();cc.arc(a,b,3,0,6.283);cc.fill();
+      cc.fillStyle='rgba(8,12,26,.9)';cc.strokeStyle=cor;cc.beginPath();cc.roundRect(x-w/2,y-hh/2,w,hh,11);cc.fill();cc.globalAlpha=.8;cc.stroke();
+      cc.globalAlpha=1;cc.fillStyle='#e8edf8';cc.textAlign='center';cc.fillText(txt,x,y+.5)});
+    cc.textBaseline='alphabetic'}
+}
+function quadro(agora){
+  requestAnimationFrame(quadro);
+  if(document.hidden||agora-ultimo<32)return;ultimo=agora;
+  if(alvoCam){cam.x+=(alvoCam.x-cam.x)*.14;cam.y+=(alvoCam.y-cam.y)*.14;cam.s+=(alvoCam.s-cam.s)*.14;if(Math.abs(alvoCam.s-cam.s)<.002&&Math.abs(alvoCam.x-cam.x)<1e-4&&Math.abs(alvoCam.y-cam.y)<1e-4)alvoCam=null}
+  const ch=[cam.x.toFixed(5),cam.y.toFixed(5),cam.s.toFixed(4),W,H,versao].join('|');
+  if(ch!==chaveCam){chaveCam=ch;montarCamada()}
+  cx.setTransform(1,0,0,1,0,0);cx.drawImage(CAM,0,0);cx.setTransform(dpr,0,0,dpr,0,0);
+  const esc=Math.min(2.2,Math.max(.7,cam.s**.35));
+  cx.globalCompositeOperation='lighter';
+  /* sinapses que acabaram de receber um impulso */
+  for(let i=0;i<N.length;i++){const n=N[i];if(n.flash<.04){n.flash=0;continue}n.flash*=.9;
+    cx.globalAlpha=Math.min(1,n.flash);const sz=n.r*esc*(1+n.flash)*6;cx.drawImage(sprite(n.cor),P[i][0]-sz/2,P[i][1]-sz/2,sz,sz)}
+  if(hover&&vivo(hover)){cx.globalAlpha=.9;const sz=hover.r*esc*2*6;cx.drawImage(sprite(hover.cor),P[hover.i][0]-sz/2,P[hover.i][1]-sz/2,sz,sz)}
+  /* impulsos */
+  for(let q=0;q<(achados||sel?3:1);q++)if(pulsos.length<(achados||sel?120:70))novoPulso();
+  const ep=Math.min(1.6,Math.max(.8,cam.s**.3));
+  for(let j=pulsos.length-1;j>=0;j--){const p=pulsos[j];p.t+=p.v;
+    const A=P[p.de],B=P[p.para],spr=sprite(N[p.para].cor);
+    for(let s=0;s<3;s++){const tt=Math.max(0,p.t-s*.045);const x=A[0]+(B[0]-A[0])*tt,y=A[1]+(B[1]-A[1])*tt;
+      cx.globalAlpha=(1-s/3)*.9;const sz=(s?5:9)*ep;cx.drawImage(spr,x-sz/2,y-sz/2,sz,sz)}
+    if(p.t>=1){N[p.para].flash=1;pulsos.splice(j,1);
+      if(--p.vida>0&&Math.random()<.55){const opc=viz[p.para].filter(e=>e!==p.k);if(opc.length)disparar(opc[Math.floor(Math.random()*opc.length)],p.para)}}}
+  cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+  const rot=[];if(sel)rot.push(sel);if(hover&&hover!==sel)rot.push(hover);
+  if(achados&&achados.size<=14)achados.forEach(i=>rot.push(N[i]));
+  cx.font='600 12px Segoe UI';cx.textAlign='left';
+  rot.forEach(n=>{const[x,y]=P[n.i];const s=n.t.length>60?n.t.slice(0,58)+'…':n.t;cx.fillStyle='rgba(3,6,14,.75)';const w=cx.measureText(s).width;cx.fillRect(x+9,y-9,w+10,18);cx.fillStyle='#fff';cx.fillText(s,x+14,y+4)});
+  quadro.P=P}
+requestAnimationFrame(quadro);
+
+/* ---------- mouse ---------- */
+let arr=null;
+function maisPerto(mx,my){let m=null,md=14;(quadro.P||[]).forEach((p,i)=>{if(!vivo(N[i]))return;const d=Math.hypot(p[0]-mx,p[1]-my);if(d<md){md=d;m=N[i]}});return m}
+cv.addEventListener('mousedown',e=>{arr={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moveu:false};cv.classList.add('arrasta')});
+addEventListener('mouseup',e=>{cv.classList.remove('arrasta');if(arr&&!arr.moveu){const n=maisPerto(e.clientX,e.clientY);if(n)abrir(n);else{sel=null;versao++;mostrarLista()}}arr=null});
+addEventListener('mousemove',e=>{
+  if(arr){const dx=e.clientX-arr.x,dy=e.clientY-arr.y;if(Math.abs(dx)+Math.abs(dy)>3)arr.moveu=true;alvoCam=null;cam.x=arr.cx-dx/(base*cam.s);cam.y=arr.cy-dy/(base*cam.s);return}
+  hover=e.target===cv?maisPerto(e.clientX,e.clientY):null;const tip=document.getElementById('tip');
+  if(hover){tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';tip.textContent=TIPOS[hover.tipo].nome+' · '+hover.t}else tip.style.display='none'});
+cv.addEventListener('wheel',e=>{e.preventDefault();const[wx,wy]=mundo(e.clientX,e.clientY);const f=Math.exp(-e.deltaY*.0015);const ns=Math.min(14,Math.max(.6,cam.s*f));
+  alvoCam=null;cam.x=wx-(wx-cam.x)*cam.s/ns;cam.y=wy-(wy-cam.y)*cam.s/ns;cam.s=ns},{passive:false});
+cv.addEventListener('dblclick',()=>{sel=null;versao++;alvoCam={x:W>760?.18:0,y:.05,s:1};mostrarLista()});
+
+/* ---------- painel ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lista=document.getElementById('lista'),res=document.getElementById('resultados');
+const cont={};N.forEach(n=>cont[n.tipo]=(cont[n.tipo]||0)+1);
+document.getElementById('sub').textContent=`${N.length.toLocaleString('pt-BR')} sinapses · ${E.length.toLocaleString('pt-BR')} ligações · tudo o que o Bob aprendeu e decidiu com o Dú`;
+document.getElementById('legenda').innerHTML=Object.entries(TIPOS).map(([k,v])=>`<div class="leg" data-k="${k}" style="color:${v.cor}"><i style="background:${v.cor}"></i><span style="color:var(--texto)">${v.nome} ${cont[k]||0}</span></div>`).join('');
+document.querySelectorAll('.leg').forEach(el=>el.onclick=()=>{const k=el.dataset.k;oculto.has(k)?oculto.delete(k):oculto.add(k);el.classList.toggle('off');versao++});
+document.getElementById('textos').onchange=e=>{mostraTexto=e.target.checked;if(sel)abrir(sel,false)};
+const nomeGrupo=n=>n.tipo==='memoria'?n.g:(n.tipo==='regra'?'abap-sap-rules.md':(n.tipo==='guia'?'guias':n.g));
+function item(n){return `<div class="item" data-i="${n.i}"><i style="background:${n.cor}"></i><div>${esc(n.t)}<br><small>${TIPOS[n.tipo].nome} · ${esc(nomeGrupo(n))}</small></div></div>`}
+function ligarItens(){lista.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>abrir(N[+el.dataset.i]))}
+function mostrarLista(){
+  if(achados){const arr=[...achados].map(i=>N[i]).sort((a,b)=>b.grau-a.grau);res.textContent=`${arr.length} sinapse(s) acesa(s)`;lista.innerHTML=arr.slice(0,80).map(item).join('');ligarItens();return}
+  res.textContent='As mais conectadas:';lista.innerHTML=[...N].sort((a,b)=>b.grau-a.grau).slice(0,25).map(item).join('');ligarItens()}
+function abrir(n,mover=true){
+  sel=n;n.flash=1;versao++;
+  if(mover)alvoCam={x:n.x-(W>760?0:0),y:n.y,s:Math.max(cam.s,3.2)};
+  const vz=viz[n.i].map(e=>N[E[e][0]===n.i?E[e][1]:E[e][0]]).sort((a,b)=>b.grau-a.grau);
+  res.innerHTML='';
+  lista.innerHTML=`<div id="nota"><h2 style="color:${n.cor}">${esc(n.t)}</h2>
+    <div class="meta">${TIPOS[n.tipo].nome} · ${esc(nomeGrupo(n))} · ${vz.length} ligações · ${TIPOS[n.tipo].lobo}</div>
+    ${n.d?`<div>${esc(n.d)}</div>`:''}
+    ${mostraTexto&&n.c?`<pre>${esc(n.c)}</pre>`:''}
+    ${vz.length?`<div class="meta" style="margin-top:10px">Ligada a:</div><div class="viz">${vz.slice(0,40).map(o=>`<span data-i="${o.i}" style="color:${o.cor}">${esc(o.t.slice(0,48))}</span>`).join('')}</div>`:''}
+    <div class="meta" style="margin-top:10px;cursor:pointer" id="voltar">← voltar à lista</div></div>`;
+  lista.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>abrir(N[+el.dataset.i]));
+  document.getElementById('voltar').onclick=()=>{sel=null;versao++;mostrarLista()}}
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+N.forEach(n=>n.busca=norm(n.t+' '+n.d+' '+n.g+' '+n.c));
+let tb;document.getElementById('busca').addEventListener('input',e=>{clearTimeout(tb);tb=setTimeout(()=>{
+  const q=norm(e.target.value.trim());sel=null;versao++;
+  if(q.length<2){achados=null;alvoCam={x:W>760?.18:0,y:.05,s:1};mostrarLista();return}
+  const ws=q.split(/\s+/);achados=new Set(N.filter(n=>ws.every(w=>n.busca.includes(w))).map(n=>n.i));
+  achados.forEach(i=>N[i].flash=1);mostrarLista()},160)});
+document.getElementById('busca').addEventListener('keydown',e=>{if(e.key==='Enter'&&achados&&achados.size){const n=[...achados].map(i=>N[i]).sort((a,b)=>b.grau-a.grau)[0];abrir(n)}
+  if(e.key==='Escape'){e.target.value='';achados=null;sel=null;versao++;mostrarLista()}});
+mostrarLista();
+})();
+</script>
+</body>
+</html>
