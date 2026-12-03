@@ -2,13 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Cérebro do Bob</title>
 <style>
 :root{--fundo:#05070f;--painel:rgba(14,19,34,.86);--borda:rgba(120,150,220,.18);--texto:#e8edf8;--fraco:#8a97b4}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--fundo);color:var(--texto);font:14px "Segoe UI",system-ui,sans-serif;overflow:hidden}
-canvas{display:block;position:fixed;inset:0;cursor:grab}
+canvas{display:block;position:fixed;inset:0;cursor:grab;touch-action:none}
 canvas.arrasta{cursor:grabbing}
 #topo{position:fixed;left:22px;top:18px;pointer-events:none}
 #topo h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.5px;text-shadow:0 0 18px rgba(130,170,255,.55)}
@@ -36,13 +36,28 @@ canvas.arrasta{cursor:grabbing}
 .chave{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fraco);user-select:none}
 #dica{position:fixed;left:22px;bottom:16px;color:var(--fraco);font-size:12px;pointer-events:none}
 #tip{position:fixed;pointer-events:none;background:rgba(8,12,24,.92);border:1px solid var(--borda);border-radius:8px;padding:5px 9px;font-size:12.5px;max-width:340px;display:none}
-@media (max-width:760px){#lado{left:12px;right:12px;top:auto;height:46%;width:auto}#topo h1{font-size:20px}#dica{display:none}}
+#alca{display:none}
+/* celular (Dú, 03.12.2026: "o responsivo dele é bem ruim"): painel vira gaveta de baixo, fechada por padrão */
+@media (max-width:760px){
+  #topo{left:14px;top:calc(env(safe-area-inset-top) + 10px)}#topo h1{font-size:19px}#topo .sub{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 28px)}
+  #lado{left:8px;right:8px;top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);width:auto;height:auto;max-height:50%;padding:10px;gap:8px}
+  #busca{font-size:16px;padding:11px 12px}
+  #legenda{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#legenda::-webkit-scrollbar{display:none}
+  .leg{flex:none;font-size:12.5px;padding:6px 10px}
+  .item{padding:9px 8px}
+  #alca{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:6px;border:0;border-radius:8px;
+    background:rgba(130,170,255,.08);color:var(--fraco);font:12.5px "Segoe UI",system-ui,sans-serif}
+  #lado.fechado #legenda,#lado.fechado .chave,#lado.fechado #resultados,#lado.fechado #lista{display:none}
+  #lado:not(.fechado){height:50%}
+  #dica{display:none}#tip{display:none!important}
+}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div id="topo"><h1>🧠 Cérebro do Bob</h1><div class="sub" id="sub"></div></div>
-<div id="lado">
+<div id="lado" class="fechado">
+  <button id="alca" type="button">▲ lista e legenda</button>
   <input id="busca" placeholder="Pesquisar no cérebro… (ex.: NF-e, DF, Teams, request)" autocomplete="off">
   <div id="legenda"></div>
   <label class="chave"><input type="checkbox" id="textos"> mostrar o texto das notas (desligado = modo apresentação)</label>
@@ -124,11 +139,15 @@ for(let it=0;it<45;it++){
 /* ---------- tela ---------- */
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
 let W,H,dpr,cam={x:0,y:.05,s:1},alvoCam=null,base=1;
+let cyT=0;const ladoEl=document.getElementById('lado');
 function tamanho(){dpr=Math.min(devicePixelRatio||1,1.25);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
-  const livre=W>760?W-400:W;base=Math.min(livre/2.35,(W>760?H:H*.54)/1.85);if(!alvoCam&&cam.s===1)cam.x=W>760?.18:0}
+  if(W>760){base=Math.min((W-400)/2.35,H/1.85);cyT=H/2}
+  else{const topoH=56,baixo=ladoEl.getBoundingClientRect().height+16,util=Math.max(160,H-topoH-baixo);
+    base=Math.min(W/2.25,util/2.05);cyT=topoH+util/2}
+  if(!alvoCam&&cam.s===1)cam.x=W>760?.18:0;try{versao++}catch(e){/* ainda na partida */}}
 addEventListener('resize',tamanho);tamanho();
-const tela=(x,y)=>[((x-cam.x)*base*cam.s)+W/2-(W>760?0:0),((y-cam.y)*base*cam.s)+(W>760?H/2:H*.27)];
-const mundo=(sx,sy)=>[(sx-W/2)/(base*cam.s)+cam.x,(sy-(W>760?H/2:H*.27))/(base*cam.s)+cam.y];
+const tela=(x,y)=>[((x-cam.x)*base*cam.s)+W/2,((y-cam.y)*base*cam.s)+cyT];
+const mundo=(sx,sy)=>[(sx-W/2)/(base*cam.s)+cam.x,(sy-cyT)/(base*cam.s)+cam.y];
 
 /* silhueta pré-desenhada (contorno com brilho + giros) */
 const SIL=document.createElement('canvas'),SU=700;SIL.width=2.4*SU;SIL.height=2*SU;
@@ -196,7 +215,8 @@ function montarCamada(){
      [-.25,.32,-.98,.66,'Memória · lobo temporal',TIPOS.memoria.cor],
      [.6,.5,.8,.9,'Regras · cerebelo',TIPOS.regra.cor],
      [.27,.78,.02,.94,'Guias · tronco',TIPOS.guia.cor]].forEach(([ax,ay,lx,ly,txt,cor])=>{
-      const[a,b]=tela(ax,ay),[x,y]=tela(lx,ly);const w=cc.measureText(txt).width+18,hh=22;
+      const[a,b]=tela(ax,ay);let[x,y]=tela(lx,ly);const w=cc.measureText(txt).width+18,hh=22;
+      x=Math.min(Math.max(x,w/2+6),W-w/2-6);  // celular: o balão não sai da tela
       cc.strokeStyle=cor;cc.globalAlpha=.55;cc.lineWidth=1;cc.beginPath();cc.moveTo(a,b);cc.lineTo(x,y);cc.stroke();
       cc.globalAlpha=1;cc.fillStyle=cor;cc.beginPath();cc.arc(a,b,3,0,6.283);cc.fill();
       cc.fillStyle='rgba(8,12,26,.9)';cc.strokeStyle=cor;cc.beginPath();cc.roundRect(x-w/2,y-hh/2,w,hh,11);cc.fill();cc.globalAlpha=.8;cc.stroke();
@@ -235,7 +255,7 @@ requestAnimationFrame(quadro);
 
 /* ---------- mouse ---------- */
 let arr=null;
-function maisPerto(mx,my){let m=null,md=14;(quadro.P||[]).forEach((p,i)=>{if(!vivo(N[i]))return;const d=Math.hypot(p[0]-mx,p[1]-my);if(d<md){md=d;m=N[i]}});return m}
+function maisPerto(mx,my,raio=14){let m=null,md=raio;(quadro.P||[]).forEach((p,i)=>{if(!vivo(N[i]))return;const d=Math.hypot(p[0]-mx,p[1]-my);if(d<md){md=d;m=N[i]}});return m}
 cv.addEventListener('mousedown',e=>{arr={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moveu:false};cv.classList.add('arrasta')});
 addEventListener('mouseup',e=>{cv.classList.remove('arrasta');if(arr&&!arr.moveu){const n=maisPerto(e.clientX,e.clientY);if(n)abrir(n);else{sel=null;versao++;mostrarLista()}}arr=null});
 addEventListener('mousemove',e=>{
@@ -245,6 +265,35 @@ addEventListener('mousemove',e=>{
 cv.addEventListener('wheel',e=>{e.preventDefault();const[wx,wy]=mundo(e.clientX,e.clientY);const f=Math.exp(-e.deltaY*.0015);const ns=Math.min(14,Math.max(.6,cam.s*f));
   alvoCam=null;cam.x=wx-(wx-cam.x)*cam.s/ns;cam.y=wy-(wy-cam.y)*cam.s/ns;cam.s=ns},{passive:false});
 cv.addEventListener('dblclick',()=>{sel=null;versao++;alvoCam={x:W>760?.18:0,y:.05,s:1};mostrarLista()});
+
+/* ---------- toque (celular/tablet): 1 dedo move, 2 dedos zoom, toque abre, toque duplo no vazio volta ---------- */
+let toq=null,ultToque=0;
+const dist2=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+const meio2=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
+const um=(t,moveu)=>({x:t.clientX,y:t.clientY,cx:cam.x,cy:cam.y,moveu});
+cv.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches;
+  if(t.length===1)toq=um(t[0],false);
+  else if(t.length===2){const m=meio2(t);toq={pinca:true,d0:dist2(t)||1,s0:cam.s,mw:mundo(m[0],m[1]),moveu:true}}},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches;if(!toq)return;alvoCam=null;
+  if(t.length>=2&&toq.pinca){const m=meio2(t),ns=Math.min(14,Math.max(.6,toq.s0*dist2(t)/toq.d0));cam.s=ns;
+    cam.x=toq.mw[0]-(m[0]-W/2)/(base*ns);cam.y=toq.mw[1]-(m[1]-cyT)/(base*ns);return}
+  if(t.length===1&&!toq.pinca){const dx=t[0].clientX-toq.x,dy=t[0].clientY-toq.y;if(Math.abs(dx)+Math.abs(dy)>8)toq.moveu=true;
+    if(toq.moveu){cam.x=toq.cx-dx/(base*cam.s);cam.y=toq.cy-dy/(base*cam.s)}}},{passive:false});
+cv.addEventListener('touchend',e=>{e.preventDefault();
+  if(e.touches.length===1){toq=um(e.touches[0],true);return}   // soltou um dedo da pinça: segue arrastando sem pular
+  if(e.touches.length)return;
+  if(toq&&!toq.moveu){const n=maisPerto(toq.x,toq.y,28),agora=Date.now();
+    if(n){abrir(n);gaveta(true)}
+    else if(agora-ultToque<350){sel=null;versao++;alvoCam={x:0,y:.05,s:1};mostrarLista()}
+    ultToque=agora}
+  toq=null},{passive:false});
+
+/* gaveta do painel no celular */
+function gaveta(abrir){if(W>760)return;const fechada=ladoEl.classList.contains('fechado');
+  if(abrir===undefined)abrir=fechada;if(abrir===!fechada)return;
+  ladoEl.classList.toggle('fechado',!abrir);document.getElementById('alca').textContent=abrir?'▼ esconder':'▲ lista e legenda';tamanho()}
+document.getElementById('alca').onclick=()=>gaveta();
+document.getElementById('busca').addEventListener('focus',()=>gaveta(true));
 
 /* ---------- painel ---------- */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
