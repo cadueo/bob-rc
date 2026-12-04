@@ -255,9 +255,13 @@ requestAnimationFrame(quadro);
 
 /* ---------- mouse ---------- */
 let arr=null;
+/* Dú, 04.12.2026: toque/clique FORA do desenho do cérebro volta à imagem original e tira a seleção */
+const noCerebro=(sx,sy)=>{const[x,y]=mundo(sx,sy);return Object.values(EL).some(e=>dentro(e,x,y,1.1))};
+function voltarInicio(){sel=null;achados=null;const b=document.getElementById('busca');if(b)b.value='';versao++;
+  alvoCam={x:W>760?.18:0,y:.05,s:1};mostrarLista();if(typeof gaveta==='function')gaveta(false)}
 function maisPerto(mx,my,raio=14){let m=null,md=raio;(quadro.P||[]).forEach((p,i)=>{if(!vivo(N[i]))return;const d=Math.hypot(p[0]-mx,p[1]-my);if(d<md){md=d;m=N[i]}});return m}
 cv.addEventListener('mousedown',e=>{arr={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moveu:false};cv.classList.add('arrasta')});
-addEventListener('mouseup',e=>{cv.classList.remove('arrasta');if(arr&&!arr.moveu){const n=maisPerto(e.clientX,e.clientY);if(n)abrir(n);else{sel=null;versao++;mostrarLista()}}arr=null});
+addEventListener('mouseup',e=>{cv.classList.remove('arrasta');if(arr&&!arr.moveu){const n=maisPerto(e.clientX,e.clientY);if(n)abrir(n);else if(!noCerebro(e.clientX,e.clientY))voltarInicio();else{sel=null;versao++;mostrarLista()}}arr=null});
 addEventListener('mousemove',e=>{
   if(arr){const dx=e.clientX-arr.x,dy=e.clientY-arr.y;if(Math.abs(dx)+Math.abs(dy)>3)arr.moveu=true;alvoCam=null;cam.x=arr.cx-dx/(base*cam.s);cam.y=arr.cy-dy/(base*cam.s);return}
   hover=e.target===cv?maisPerto(e.clientX,e.clientY):null;const tip=document.getElementById('tip');
@@ -284,6 +288,7 @@ cv.addEventListener('touchend',e=>{e.preventDefault();
   if(e.touches.length)return;
   if(toq&&!toq.moveu){const n=maisPerto(toq.x,toq.y,28),agora=Date.now();
     if(n){abrir(n);gaveta(true)}
+    else if(!noCerebro(toq.x,toq.y))voltarInicio()
     else if(agora-ultToque<350){sel=null;versao++;alvoCam={x:0,y:.05,s:1};mostrarLista()}
     ultToque=agora}
   toq=null},{passive:false});
