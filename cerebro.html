@@ -256,7 +256,7 @@ requestAnimationFrame(quadro);
 /* ---------- mouse ---------- */
 let arr=null;
 /* Dú, 04.12.2026: toque/clique FORA do desenho do cérebro volta à imagem original e tira a seleção */
-const noCerebro=(sx,sy)=>{const[x,y]=mundo(sx,sy);return Object.values(EL).some(e=>dentro(e,x,y,1.1))};
+const noCerebro=(sx,sy)=>{const[x,y]=mundo(sx,sy);return Object.values(EL).some(e=>dentro(e,x,y,1.0))};
 function voltarInicio(){sel=null;achados=null;const b=document.getElementById('busca');if(b)b.value='';versao++;
   alvoCam={x:W>760?.18:0,y:.05,s:1};mostrarLista();if(typeof gaveta==='function')gaveta(false)}
 function maisPerto(mx,my,raio=14){let m=null,md=raio;(quadro.P||[]).forEach((p,i)=>{if(!vivo(N[i]))return;const d=Math.hypot(p[0]-mx,p[1]-my);if(d<md){md=d;m=N[i]}});return m}
