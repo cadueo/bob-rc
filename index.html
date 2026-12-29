@@ -197,8 +197,11 @@ const $ = s => document.querySelector(s);
 const getTok = () => { try { return localStorage.getItem("bobrc_token") || ""; } catch (e) { return ""; } };
 const setTok = v => { try { localStorage.setItem("bobrc_token", v); } catch (e) {} };
 let sessoes = [], pendentes = {}, avisos = {}, carregou = false, velhoAgora = false, naoVoltou = new Set(), nLogins = 0, pcAberto = false, SITES = [], MAQ = {};
+let antigas = [], arquivo = { hora: 0, erro: "" };   // conversas de mais de 7 dias (arquivo.json), lidas só quando a busca é usada
 const ui = { _nova: { r: $("#novamsg"), bs: [$("#nova")] } };   // elementos vivos de cada chave de pedido
 const nomeDe = s => String(s.titulo || "Sessão " + s.id);
+const semAcento = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const casa = (s, f) => { const n = semAcento(nomeDe(s)); return semAcento(f).split(/\s+/).every(p => n.includes(p)); };   // palavras soltas, em qualquer ordem
 const maiuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -445,26 +448,43 @@ function esqueletoLista() {
   }
   $("#lista").replaceChildren(u); desenhar.feito = null;
 }
+/* Dú, 29.12.2026: a busca acha qualquer conversa guardada no PC, não só as dos últimos 7 dias. */
+async function lerArquivo() {
+  if (arquivo.lendo || Date.now() < arquivo.hora) return;
+  arquivo.lendo = true;
+  try {
+    const d = JSON.parse(await gh("GET", "/contents/arquivo.json", null, true));
+    antigas = (Array.isArray(d.conversas) ? d.conversas : []).filter(s => s && s.id != null).map(s => ({ id: s.id, titulo: s.titulo, ultima: s.ultima, processo: false, pode_acordar: true }));
+    arquivo.erro = ""; arquivo.hora = Date.now() + 300000;   // vale por 5 min
+  } catch (e) { arquivo.erro = e.message; arquivo.hora = Date.now() + 30000; }   // falhou: tenta de novo em 30 s
+  arquivo.lendo = false; desenhar();
+}
 function desenhar() {
   if (!carregou) { esqueletoLista(); return; }
-  const bruto = $("#filtro").value.trim(), f = bruto.toLowerCase(), lista = $("#lista");
+  const f = $("#filtro").value.trim(), lista = $("#lista");
+  if (f) lerArquivo();
+  const daqui = new Set(sessoes.map(s => s.id)), velhas = antigas.filter(s => !daqui.has(s.id));
+  const visVelhas = velhas.filter(s => f ? casa(s, f) : pendentes[s.id] || avisos[s.id]);   // sem busca, só a que tem pedido em andamento
   // nada mudou: não refaz a lista (o dedo não perde o toque e o anel não pula)
-  const chave = JSON.stringify([sessoes, f, [...naoVoltou], Math.floor(Date.now() / 60000)]);
+  const chave = JSON.stringify([sessoes, f, [...naoVoltou], visVelhas, velhas.length, arquivo.erro, !!arquivo.lendo, Math.floor(Date.now() / 60000)]);
   if (chave === desenhar.feito) return; desenhar.feito = chave;
-  const vis = sessoes.filter(x => !f || nomeDe(x).toLowerCase().includes(f)), sai = [];
+  const vis = sessoes.filter(x => !f || casa(x, f)), sai = [];
   for (const k in ui) if (k[0] !== "_") delete ui[k];
   if (f) {   // filtro ligado nunca pode passar por "lista sumiu" (Dú, 21.11.2026)
     const fx = el("div", "filtrando");
-    fx.append(el("span", null, `Mostrando ${vis.length} de ${sessoes.length} com “${bruto}”`), botao("mini", null, "Mostrar todas", () => { $("#filtro").value = ""; desenhar(); }));
+    fx.append(el("span", null, `Mostrando ${vis.length + visVelhas.length} de ${sessoes.length + velhas.length} com “${f}”`), botao("mini", null, "Mostrar todas", () => { $("#filtro").value = ""; desenhar(); }));
     sai.push(fx);
   }
-  if (!vis.length) sai.push(el("p", "vazio", f ? "Nenhuma sessão com esse nome." : "Nenhuma sessão encontrada."));
+  if (!vis.length && !visVelhas.length && !(f && (arquivo.lendo || arquivo.erro))) sai.push(el("p", "vazio", f ? "Nenhuma sessão com esse nome." : "Nenhuma sessão encontrada."));
   const g = agrupar(vis);
-  for (const [t, itens, sub] of [["Precisam acordar", g.cai], ["Esperando você", g.pede], ["Trabalhando", g.trab], ["Prontas para conversar", g.pronta], ["Fechadas", g.fechada, "últimos 7 dias"]]) {
+  for (const [t, itens, sub] of [["Precisam acordar", g.cai], ["Esperando você", g.pede], ["Trabalhando", g.trab], ["Prontas para conversar", g.pronta], ["Fechadas", g.fechada, "últimos 7 dias"], ["Mais antigas", visVelhas]]) {
     if (!itens.length) continue;
     const x = el("section"), h = el("h2", null, t), u = el("ul"); h.append(el("small", null, sub || String(itens.length)));
     u.append(...itens.map(cartao)); x.append(h, u); sai.push(x);
   }
+  if (f && arquivo.erro) sai.push(el("p", "vazio", "Não consegui ler as mais antigas: " + arquivo.erro + "."));
+  else if (f && arquivo.lendo && !antigas.length) sai.push(el("p", "vazio", "Procurando nas mais antigas…"));
+  else if (!f) sai.push(el("p", "vazio", "Para achar uma sessão mais antiga, busque pelo nome."));
   lista.replaceChildren(...sai);
 }
 
