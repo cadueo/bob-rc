@@ -8,281 +8,187 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Bob RC">
-<meta name="color-scheme" content="light only">
-<meta name="theme-color" content="#f6f3ef">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffe1d0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#3b2219" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <title>Bob RC</title>
 <style>
 :root{
-  color-scheme:light only; /* sempre claro (Dú, astigmatismo) */
-  --bg:#f6f3ef;--surface:#ffffff;--surface2:#f9f7f4;--tx:#1b1916;--tx2:#4f4842;--mut:#73695f;
-  --bd:rgba(70,45,20,.09);--bd2:rgba(70,45,20,.16);
-  --ac:#d0582f;--ac-h:#b94a24;--ac-soft:rgba(208,88,47,.12);--on-ac:#fff;
-  --ok:#14804a;--ok-soft:rgba(20,128,74,.11);
-  --warn:#b26500;--warn-soft:rgba(214,138,0,.14);
-  --err:#c5301d;--err-soft:rgba(197,48,29,.10);
-  --neu-soft:rgba(70,45,20,.06);
-  --sh1:0 1px 2px rgba(50,30,10,.05),0 2px 8px rgba(50,30,10,.04);
-  --sh2:0 1px 2px rgba(50,30,10,.05),0 12px 32px rgba(50,30,10,.08);
-  --sk:rgba(70,45,20,.07);--sk2:rgba(70,45,20,.13);
-  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light dark; /* segue o aparelho: claro no PC, escuro no iPhone (Dú, 29.12.2026) */
+  --bg:#fff;--tx:#1e2430;--tx2:#4b5363;--mut:#666e7d;--lin:#e7e9ee;--cx:#f4f5f7;--cx2:#eceef2;--bt:#f1f2f5;
+  --ac:#c24a20;--ac2:#a63c17;--foco:#c24a20;--anel:#8b93a3;
+  --pele:#ffe1d0;--pele2:#ffcdb2;--peletx:#5b3323;--mini:#ffe1d0;--minitx:#a63c17;
+  --ok:#127a46;--av:#8f5600;--avbg:#fdf0d5;--avtx:#6d4200;--err:#b3261e;--errbg:#fde7e5;
+  --rosa:#fbd5d2;--rosa2:#f5b9b4;--rosatx:#6f2520;
+  --c1:#d6e6f7;--c1t:#1f3a5c;--c2:#d9cff2;--c2t:#3b2a6b;
+  --trilho:#f0e3dc;--puxa:#d9dce3;--veu:rgba(30,36,48,.38);--sombra:rgba(30,36,48,.35);--sombrap:rgba(166,60,23,.5);--tbg:#1e2430;--ttx:#fff
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
-html,body{margin:0;background:var(--bg);color:var(--tx)}
-body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;
-  -webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;overflow-x:hidden}
-button{font:inherit;color:inherit;touch-action:manipulation}
-svg{display:block;flex:none}
+@media(prefers-color-scheme:dark){:root{ /* sem preto nem branco puros: menos halo na letra (astigmatismo) */
+  --bg:#171a20;--tx:#e6e8ed;--tx2:#bcc3cf;--mut:#9aa3b2;--lin:#2b303a;--cx:#222731;--cx2:#303642;--bt:#2a303b;
+  --ac:#c24a20;--ac2:#ff9d75;--foco:#ff9d75;--anel:#8f98a9;
+  --pele:#3b2219;--pele2:#4c2c20;--peletx:#f0cfc0;--mini:#46291e;--minitx:#ffb594;
+  --ok:#5fd093;--av:#f0b44d;--avbg:#3a2e17;--avtx:#f4d596;--err:#ff9a90;--errbg:#43211f;
+  --rosa:#43211f;--rosa2:#562b28;--rosatx:#f5cbc6;
+  --c1:#24394f;--c1t:#cfe2f7;--c2:#3b3058;--c2t:#e0d6f7;
+  --trilho:#46291e;--puxa:#4a5160;--veu:rgba(0,0,0,.55);--sombra:rgba(0,0,0,.6);--sombrap:rgba(0,0,0,.6);--tbg:#e6e8ed;--ttx:#1e2430
+}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-.wrap{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-@media (min-width:700px){.wrap{padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Onest,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}a{color:inherit}
+svg{display:block;flex:none}.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 
-/* ---------- topo ---------- */
-.topo{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top);background:var(--bg);
-  background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);
-  border-bottom:1px solid transparent;transition:border-color .2s}
-.topo.rolou{border-bottom-color:var(--bd)}
-.topo .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
-.marca{display:flex;align-items:center;gap:11px;min-width:0}
-.marca img{width:36px;height:36px;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 4px 12px var(--ac-soft)}
-.marca h1{font-size:18px;font-weight:700;letter-spacing:-.022em;margin:0;line-height:1.15}
-#sub{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sub.ruim{color:var(--err);font-weight:600}
-#acoes{margin-left:auto;display:flex;gap:8px;align-items:center}
-.ib{width:44px;height:44px;border-radius:13px;border:1px solid var(--bd2);background:var(--surface);color:var(--tx2);display:grid;place-items:center;cursor:pointer;box-shadow:var(--sh1);transition:background .15s,transform .1s,color .15s}
-.ib svg{width:19px;height:19px}
-@media (hover:hover){.ib:hover{background:var(--surface2);color:var(--tx)}}
-.ib:active{transform:scale(.94)}
-.ib.gira svg{animation:g .9s linear infinite}
-@keyframes g{to{transform:rotate(360deg)}}
+/* topo: a resposta em uma frase */
+.topo{position:relative;overflow:hidden;background:var(--pele);padding:calc(env(safe-area-inset-top,0px) + 14px) max(20px,env(safe-area-inset-right)) 58px max(20px,env(safe-area-inset-left))}
+.topo.ruim{background:var(--rosa)}
+.arcos{position:absolute;right:-76px;top:-40px;width:320px;height:320px;color:var(--pele2);fill:none;stroke:currentColor;stroke-width:22}
+.ruim .arcos{color:var(--rosa2)}
+.marca{position:relative;display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}
+.marca b{width:32px;height:32px;border-radius:10px;background:var(--ac);color:#fff;display:grid;place-items:center}
+#hora{margin-left:auto;font-size:13.5px;font-weight:500;color:var(--peletx);text-align:right}.ruim #hora,.ruim .resumo{color:var(--rosatx)}
+#recarregar{width:44px;height:44px;margin-right:-10px;border:0;border-radius:14px;background:none;color:var(--peletx);display:grid;place-items:center}
+.ruim #recarregar{color:var(--rosatx)}
+#recarregar.gira .i{animation:gira .9s linear infinite}
+h1{position:relative;font-size:clamp(38px,11vw,50px);line-height:1.02;font-weight:800;letter-spacing:-.035em;margin:26px 0 8px;max-width:9.5em;text-wrap:balance}
+.resumo{position:relative;margin:0;min-height:1.45em;font-size:16.5px;font-weight:500;color:var(--peletx);max-width:26em}
 
-/* ---------- cartão do PC ---------- */
-.pc{position:relative;background:var(--surface);border:1px solid var(--bd);border-radius:24px;padding:20px;box-shadow:var(--sh2);margin-top:6px;overflow:hidden;transition:border-color .3s}
-.pc::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--ok);transition:background .3s}
-.pc.atencao::before{background:var(--warn)}
-.pc.ruim{border-color:color-mix(in srgb,var(--err) 35%,transparent)}
-.pc.ruim::before{background:var(--err)}
-.pc.carregando::before{background:var(--bd2)}
-.pc-h{display:flex;align-items:center;gap:14px}
-.pc-ico{width:50px;height:50px;border-radius:15px;background:var(--ac-soft);color:var(--ac);display:grid;place-items:center;flex:none}
-.pc-ico svg{width:26px;height:26px}
-.pc.ruim .pc-ico{background:var(--err-soft);color:var(--err)}
-.pc-t{flex:1;min-width:0}
-.pc-nome{font-size:21px;font-weight:700;letter-spacing:-.025em;margin:0;line-height:1.2}
-.pc-tec{font:500 12px/1.4 var(--mono);color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-dir{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
-.pc-quando{font-size:12px;color:var(--mut);white-space:nowrap}
-.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap;background:var(--ok-soft);color:var(--ok)}
-.pill i{position:relative;width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
-.pill.ok i::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;animation:pulso 2s ease-out infinite}
-.pill.av{background:var(--warn-soft);color:var(--warn)}
-.pill.ruim{background:var(--err-soft);color:var(--err)}
-.pill.neu{background:var(--neu-soft);color:var(--mut)}
-@keyframes pulso{0%{transform:scale(1);opacity:.6}100%{transform:scale(3);opacity:0}}
-@media (max-width:479px){.pc-h{flex-wrap:wrap}.pc-dir{flex-direction:row-reverse;align-items:center;justify-content:space-between;width:100%;padding-top:2px}}
-.alertas{display:grid;gap:8px;margin-top:16px}
-.alertas:empty{display:none}
-.alerta{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:13px;background:var(--err-soft);color:var(--err);font-size:14px;font-weight:550;line-height:1.35}
-.alerta svg{width:18px;height:18px;margin-top:0}
-.alerta.av{background:var(--warn-soft);color:var(--warn)}
-.mets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px;transition:opacity .3s,filter .3s}
-@media (min-width:640px){.mets{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (min-width:1000px){.mets{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.pc.velho .mets{opacity:.45;filter:grayscale(1)}
-.met{background:var(--surface2);border:1px solid var(--bd);border-radius:15px;padding:12px 13px 13px;min-width:0}
-.met-h{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650;letter-spacing:.045em;text-transform:uppercase;color:var(--mut)}
-.met-h svg{width:15px;height:15px}
-.met-v{font-size:19px;font-weight:700;letter-spacing:-.025em;margin-top:7px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.met-s{font-size:12.5px;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.barra{height:4px;border-radius:99px;background:var(--bd2);margin-top:9px;overflow:hidden}
-.barra i{display:block;height:100%;border-radius:inherit;background:var(--tx2);opacity:.55;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.met.alto .barra i{background:var(--ac);opacity:1}
-.met.alto .met-v{color:var(--ac)}
-.met.av .met-v{color:var(--warn)}
-.met.ruim{background:var(--err-soft);border-color:transparent}
-.met.ruim .met-v,.met.ruim .met-h{color:var(--err)}
-.met.ruim .met-s{color:var(--err);opacity:.85}
+main{position:relative;margin-top:-30px;background:var(--bg);border-radius:28px 28px 0 0;padding:16px max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 116px) max(16px,env(safe-area-inset-left))}
 
-/* ---------- ferramentas ---------- */
-.ferr{display:flex;gap:10px;align-items:center;margin:30px 0 0}
-.busca{position:relative;flex:1;min-width:0}
-.busca input{-webkit-appearance:none;appearance:none;width:100%;height:46px;padding:0 14px 0 42px;border-radius:14px;border:1px solid var(--bd2);background:var(--surface);color:var(--tx);font:inherit;font-size:16px;outline:none;box-shadow:var(--sh1);transition:border-color .15s,box-shadow .15s}
-.busca input::placeholder{color:var(--mut)}
-.busca input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--ac-soft)}
-.busca input::-webkit-search-cancel-button{-webkit-appearance:none}
-.filtrando{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 10px 10px 16px;border-radius:14px;background:var(--ac-soft);color:var(--tx);font-weight:600;font-size:14px;border:1px solid var(--ac)}
-.filtrando .bt{min-height:36px;padding:0 14px;white-space:nowrap;background:var(--surface);border:1px solid var(--bd2);color:var(--tx)}
-.busca svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--mut);pointer-events:none}
-#novamsg{margin-top:12px}
+/* notebook em uma linha */
+.pcl{width:100%;display:flex;align-items:center;gap:12px;min-height:54px;padding:7px 14px;border:0;border-radius:16px;background:var(--cx);text-align:left;font-weight:600;font-size:15px}
+.pcl span{flex:1}.pcl small{display:block;font-weight:500;font-size:13.5px;line-height:1.35;color:var(--mut)}
+.pcl .i{color:var(--ok)}.pcl .i:last-child{color:var(--mut);transition:transform .2s}.pcl[aria-expanded=true] .i:last-child{transform:rotate(180deg)}
+.pcl.av{background:var(--avbg)}.pcl.av small{color:var(--avtx)}.pcl.av .i:first-child{color:var(--av)}
+.pcl.err{background:var(--errbg)}.pcl.err small,.pcl.err .i:first-child{color:var(--err)}.pcl.neu .i:first-child{color:var(--mut)}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:0;padding:16px 14px 4px}
+dt{font-size:13px;color:var(--mut)}dd{margin:1px 0 0;font-weight:700;font-size:17px;letter-spacing:-.01em}dd small{display:block;font-weight:500;font-size:12.5px;line-height:1.3;letter-spacing:0;color:var(--mut)}
+dd.alto{color:var(--ac2)}dd.av{color:var(--av)}dd.ruim{color:var(--err)}
+.alerta{margin-top:8px;padding:11px 14px;border-radius:14px;background:var(--errbg);color:var(--err);font-size:14.5px;font-weight:550;line-height:1.35}.alerta.av{background:var(--avbg);color:var(--avtx)}
+.vscode{margin-top:10px}
 
-/* ---------- botões ---------- */
-.bt{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 17px;border-radius:13px;border:1px solid transparent;background:var(--surface2);color:var(--tx2);font-size:15px;font-weight:600;letter-spacing:-.01em;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s,transform .1s,opacity .2s,box-shadow .15s}
-.bt svg{width:18px;height:18px}
-.bt:active:not(:disabled){transform:scale(.97)}
-.bt:disabled{opacity:.5;cursor:default}
-.bt:focus-visible,.ib:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.bt.pri{background:var(--ac);color:var(--on-ac);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 10px var(--ac-soft)}
-@media (hover:hover){.bt.pri:hover:not(:disabled){background:var(--ac-h)}}
-.bt.neutro{background:var(--ok-soft);color:var(--ok)}
-@media (hover:hover){.bt.neutro:hover:not(:disabled){background:color-mix(in srgb,var(--ok) 18%,transparent)}}
-.bt.ghost{background:transparent;border-color:var(--bd2);color:var(--tx2);padding:0 14px}
-@media (hover:hover){.bt.ghost:hover:not(:disabled){background:var(--err-soft);border-color:transparent;color:var(--err)}}
-a.bt{text-decoration:none}
-.bt.claro{background:var(--neu-soft);color:var(--tx2)}
-.bt.mudo{background:var(--neu-soft);color:var(--mut)}
-.bt.mudo:disabled{opacity:1}
-#nova{min-height:46px}
-@media (max-width:699px){
-  #nova{position:fixed;z-index:30;right:max(16px,calc(env(safe-area-inset-right) + 16px));bottom:calc(env(safe-area-inset-bottom) + 18px);
-    min-height:54px;padding:0 22px 0 18px;border-radius:999px;font-size:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 28px rgba(208,88,47,.38),0 2px 6px rgba(0,0,0,.15)}
-  #nova:disabled{opacity:.7}
-  /* no celular vira um círculo só com o "+", para não tapar os botões dos cartões */
-  #nova{width:58px;height:58px;min-height:58px;padding:0;justify-content:center;border-radius:50%}
-  #nova span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  #nova svg{width:26px;height:26px;margin:0}
-  #app{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+h2{display:flex;align-items:baseline;gap:8px;margin:28px 4px 10px;font-size:18px;font-weight:700;letter-spacing:-.015em}
+h2 small{font-size:14px;font-weight:500;color:var(--mut)}
+ul{list-style:none;margin:0;padding:0}
+
+/* sessão */
+.s{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:13px 4px}
+.s+.s{border-top:1px solid var(--lin)}
+.anel{position:relative;width:52px;height:52px;flex:none;display:grid;place-items:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.anel svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:5}
+.anel .f{stroke:var(--cx2)}.anel .v{stroke:var(--anel);stroke-linecap:round}.anel.alto .v{stroke:#d08a00}.trab .anel .v{stroke:var(--ac)}
+.anel .g{stroke:var(--foco);stroke-linecap:round;stroke-dasharray:14 200;opacity:.45;transform-origin:50% 50%;animation:gira 1.6s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.txt{flex:1}
+.nome{display:block;width:100%;background:none;border:0;padding:0;text-align:left;text-decoration:none;font-weight:650;font-size:16.5px;line-height:1.28;letter-spacing:-.012em;overflow-wrap:anywhere}
+.toca::after{content:"";position:absolute;inset:0}
+.linha{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;margin-top:3px;font-size:14.5px;color:var(--mut)}
+.trab .faz{color:var(--ac2);font-weight:600}
+.conta{padding:1px 8px;border-radius:7px;font-size:13px;font-weight:600;background:var(--c1);color:var(--c1t)}.conta.c2{background:var(--c2);color:var(--c2t)}
+.mais{position:relative;z-index:1;width:44px;height:44px;border:0;border-radius:14px;background:none;color:var(--mut);display:grid;place-items:center;margin-right:-6px}.mais:active{background:var(--cx2)}
+
+/* pediu algo a você */
+.pede{border:2px solid var(--ac);border-radius:22px;padding:16px;margin-bottom:10px;gap:12px 14px;box-shadow:0 10px 24px -14px var(--sombrap)}
+.pede+.pede{border-top:2px solid var(--ac)}
+.quer{flex-basis:100%;margin:0;font-size:17px;line-height:1.38;font-weight:500;overflow-wrap:anywhere}
+.pede>.bt{flex-basis:100%}
+.sem{flex-basis:100%;margin:0;padding:10px 14px;border-radius:14px;background:var(--avbg);color:var(--avtx);font-size:14.5px}
+
+.bt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:0 18px;border:0;border-radius:15px;background:var(--ac);color:#fff;font-weight:650;font-size:16.5px;text-decoration:none}
+.bt:active:not(:disabled){transform:scale(.98)}.bt:disabled{opacity:.5;cursor:default}
+.bt.claro{background:var(--bt);color:var(--tx)}.bt.perigo{background:var(--errbg);color:var(--err)}
+.bt.mini{position:relative;z-index:1;width:auto;min-height:44px;padding:0 16px;font-size:15px;background:var(--mini);color:var(--minitx)}
+.bola{width:52px;height:52px;border-radius:50%;background:var(--cx);color:var(--mut);display:grid;place-items:center;flex:none}
+.fechada .nome{font-weight:600}.cai .bola{background:var(--errbg);color:var(--err)}.cai .faz{color:var(--err);font-weight:600}
+.vazio{padding:16px 4px;color:var(--mut)}
+.filtrando{display:flex;align-items:center;gap:12px;margin-top:18px;padding:8px 8px 8px 16px;border-radius:16px;background:var(--cx);font-weight:600;font-size:14.5px}.filtrando span{flex:1}
+
+/* andamento de um pedido */
+.msg{display:none;flex-basis:100%;position:relative;z-index:1;font-size:14.5px;font-weight:550;line-height:1.4;overflow-wrap:anywhere}
+.msg.on{display:block}.msg.wait{color:var(--tx2)}
+.msg.ok,.msg.err{padding:10px 14px;border-radius:14px}.msg.ok{background:var(--cx);color:var(--ok)}.msg.err{background:var(--errbg);color:var(--err)}
+.passos{height:6px;margin-top:7px;border-radius:9px;background:var(--trilho);overflow:hidden}.passos i{display:block;height:100%;background:var(--foco);border-radius:9px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+
+.sk{border-radius:9px;background:var(--cx2);animation:respira 1.3s ease-in-out infinite alternate}@keyframes respira{to{opacity:.45}}
+
+/* barra do polegar */
+.barra{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(calc(100% - 28px),520px);padding:7px;border-radius:22px;background:var(--bg);border:1px solid var(--lin);box-shadow:0 16px 40px -12px var(--sombra)}
+.barra>div:last-child{display:flex;gap:8px}.barra .msg{margin:5px 8px 10px}
+.barra label{flex:1;display:flex;align-items:center;gap:9px;padding:0 12px;border-radius:15px;background:var(--cx);color:var(--mut)}
+.barra input{-webkit-appearance:none;appearance:none;width:100%;height:48px;border:0;background:none;outline:0;font-size:16px;color:var(--tx)}.barra input::placeholder{color:var(--mut);opacity:1}
+.barra label:focus-within{box-shadow:0 0 0 2px var(--foco)}.barra .bt{width:auto;min-height:48px}
+
+/* folha de opções e de confirmação */
+dialog{border:0;padding:10px 18px calc(env(safe-area-inset-bottom,0px) + 18px);margin:auto auto 0;width:min(100%,520px);max-width:none;border-radius:28px 28px 0 0;background:var(--bg);color:var(--tx);box-shadow:0 -20px 60px var(--sombra)}
+dialog::backdrop{background:var(--veu)}
+dialog[open]{animation:sobe .28s cubic-bezier(.2,.8,.2,1)}@keyframes sobe{from{transform:translateY(60px);opacity:.3}}
+dialog::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:var(--puxa);margin:0 auto 16px}
+dialog h3{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}
+dialog p{margin:6px 0 16px;color:var(--tx2)}dialog .bt{margin-top:9px}
+dialog .aviso{background:var(--avbg);color:var(--avtx);border-radius:14px;padding:11px 14px;font-weight:550;font-size:15px}
+.toast{position:fixed;z-index:9;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--tbg);color:var(--ttx);border-radius:14px;padding:12px 18px;font-weight:550;font-size:15px;width:max-content;max-width:calc(100% - 40px);transition:.25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+footer{margin:36px 0 0;padding-top:12px;border-top:1px solid var(--lin)}
+footer .bt{justify-content:flex-start;background:none;color:var(--tx2);font-weight:550;font-size:15.5px;padding:0 6px}
+#sitesbox{display:grid;gap:8px;padding:4px 0 10px}#sitesbox .bt{justify-content:center;background:var(--bt);color:var(--tx)}#sitesbox small{color:var(--mut);padding:0 6px}
+
+.cfg{max-width:440px;margin:0 auto;padding:12px 4px}.cfg p{margin:0 0 20px;color:var(--tx2)}.cfg p b{color:var(--tx)}
+.cfg label{display:block;font-weight:600;font-size:15px;margin-bottom:7px}
+.cfg input{width:100%;height:52px;font-size:16px;padding:0 14px;border-radius:15px;border:1px solid var(--mut);background:var(--bg);margin-bottom:12px}.cfg small{display:block;margin-top:14px;color:var(--mut);font-size:14px}
+
+@media(min-width:900px){
+  body{display:grid;grid-template-columns:minmax(340px,38%) minmax(0,1fr)}
+  .topo{padding:26px clamp(28px,3vw,56px);height:100vh;position:sticky;top:0}
+  h1{font-size:clamp(46px,5vw,76px);margin-top:18vh}.resumo{font-size:19px}
+  .arcos{width:560px;height:560px;right:-150px;top:auto;bottom:-170px}
+  main{margin:0;border-radius:0;padding:26px clamp(24px,4vw,72px) 130px;max-width:860px;width:100%}
+  .barra{left:calc(max(340px,38%) + clamp(24px,4vw,72px));transform:none;width:min(calc(100% - max(340px,38%) - 2*clamp(24px,4vw,72px)),calc(860px - 2*clamp(24px,4vw,72px)))}
+  dialog{margin:auto;border-radius:28px}dialog::before{display:none}
 }
-
-/* ---------- lista ---------- */
-.grupo{margin-top:26px}
-.secao{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:650;color:var(--tx2);margin:0 4px 11px}
-.secao .n{font-size:12px;font-weight:600;min-width:22px;text-align:center;padding:1px 7px;border-radius:99px;background:var(--neu-soft);color:var(--mut);font-variant-numeric:tabular-nums}
-.grade{display:grid;gap:10px}
-@media (min-width:900px){.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
-.card{background:var(--surface);border:1px solid var(--bd);border-radius:19px;padding:16px;box-shadow:var(--sh1);display:flex;flex-direction:column;gap:12px;min-width:0;transition:box-shadow .2s,border-color .2s}
-@media (hover:hover){.card:hover{box-shadow:var(--sh2);border-color:var(--bd2)}}
-.card-top{display:flex;gap:13px;align-items:flex-start;min-width:0}
-.sico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--neu-soft);color:var(--mut);transition:background .3s,color .3s}
-.sico svg{width:19px;height:19px}
-.t{flex:1;min-width:0}
-.nome{font-size:16px;font-weight:620;letter-spacing:-.012em;margin:0;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin-top:6px;font-size:13px;color:var(--mut)}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;padding:2px 9px 2px 8px;border-radius:99px;background:var(--neu-soft);color:var(--tx2);white-space:nowrap}
-.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.agora{color:var(--tx2);font-weight:600}
-.agora.trab{color:var(--ac)}
-.conta2{background:#d9cff2;color:#3b2a6b}.conta2::before{display:none}
-.auto{display:inline-flex;align-items:center;gap:5px;margin-top:7px;font-size:12.5px;font-weight:550;color:var(--ok)}
-.auto svg{width:14px;height:14px}
-.st-ok .sico,.st-ok .badge{background:var(--ok-soft);color:var(--ok)}
-.st-run .sico{background:var(--ok-soft);color:var(--ok)}
-.st-cai .sico,.st-cai .badge{background:var(--err-soft);color:var(--err)}
-.st-cai{border-color:color-mix(in srgb,var(--err) 28%,transparent)}
-.st-term .sico,.st-term .badge{background:var(--warn-soft);color:var(--warn)}
-.acts .fim{margin-left:auto}
-.acts{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:auto;flex-wrap:wrap}
-.bt.so-ico{width:44px;padding:0;flex:none;background:transparent;border-color:var(--bd2);color:var(--mut)}
-.bt.so-ico.on{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
-@media (hover:hover){.bt.so-ico:hover:not(:disabled){background:var(--neu-soft);color:var(--tx)}.bt.so-ico.on:hover:not(:disabled){background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}}
-
-/* ---------- mensagens ---------- */
-.msg{display:none;align-items:flex-start;gap:9px;font-size:13.5px;line-height:1.4;padding:10px 12px;border-radius:12px;overflow-wrap:anywhere}
-.msg.on{display:flex;animation:entra .25s ease both}
-.msg.ok{background:var(--ok-soft);color:var(--ok)}
-.msg.err{background:var(--err-soft);color:var(--err)}
-.msg.wait{background:var(--warn-soft);color:var(--warn)}
-.msg.wait::before{content:"";width:13px;height:13px;margin-top:2px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:g .8s linear infinite}
-.msg.ok::before{content:"✓";font-weight:700;flex:none}
-.msg.err::before{content:"!";font-weight:800;flex:none;width:16px;height:16px;border-radius:50%;background:currentColor;color:var(--surface);display:grid;place-items:center;font-size:11px;margin-top:1px}
-@keyframes entra{from{opacity:0;transform:translateY(-3px)}}
-
-/* ---------- vazio / esqueleto ---------- */
-.vazio{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--mut);text-align:center;padding:48px 16px;font-size:15px}
-.vazio svg{width:30px;height:30px;opacity:.6}
-.sk{border-radius:8px;background:linear-gradient(90deg,var(--sk) 25%,var(--sk2) 50%,var(--sk) 75%);background-size:300% 100%;animation:brilho 1.4s ease-in-out infinite}
-@keyframes brilho{from{background-position:100% 0}to{background-position:0 0}}
-
-/* ---------- rodapé ---------- */
-.login{border-color:color-mix(in srgb,var(--ac) 45%,transparent);box-shadow:0 0 0 3px var(--ac-soft),var(--sh1);margin:0 0 14px}
-.login .sico{background:var(--ac-soft);color:var(--ac)}
-.login .sem{font-size:13.5px;color:var(--warn);background:var(--warn-soft);padding:9px 12px;border-radius:11px;line-height:1.35}
-#sitesbox{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 16px 0}
-#sitesbox .bt{min-height:38px;font-size:14px;background:var(--surface);border:1px solid var(--bd2);color:var(--tx)}
-footer{display:flex;flex-direction:column;align-items:center;gap:6px;margin:40px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}
-footer .bt{background:transparent;color:var(--mut);font-weight:550;font-size:14px}
-@media (hover:hover){footer .bt:hover{color:var(--tx);background:var(--neu-soft)}}
-footer small{color:var(--mut);font-size:12px}
-
-/* ---------- conectar ---------- */
-.cfg-wrap{display:grid;place-items:center;min-height:calc(100vh - 140px);min-height:calc(100dvh - 140px);padding:24px 0 calc(env(safe-area-inset-bottom) + 32px)}
-.cfg{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--bd);border-radius:26px;padding:30px 24px 24px;box-shadow:var(--sh2);text-align:center}
-.cfg img{width:68px;height:68px;border-radius:17px;box-shadow:0 2px 4px rgba(0,0,0,.12),0 10px 26px var(--ac-soft)}
-.cfg h2{margin:18px 0 6px;font-size:23px;font-weight:700;letter-spacing:-.025em}
-.cfg p{color:var(--tx2);margin:0 auto 22px;font-size:14.5px;max-width:340px}
-.cfg p b{color:var(--tx);font-family:var(--mono);font-size:13.5px;font-weight:600}
-.cfg label{display:block;text-align:left;font-size:13px;font-weight:600;color:var(--tx2);margin:0 2px 7px}
-.cfg input{width:100%;height:50px;font:inherit;font-size:16px;padding:0 14px;border-radius:14px;border:1px solid var(--bd2);background:var(--surface2);color:var(--tx);outline:none;margin-bottom:14px;transition:border-color .15s,box-shadow .15s}
-.cfg input:focus{border-color:var(--ac);box-shadow:0 0 0 4px var(--ac-soft)}
-.cfg .bt{width:100%;min-height:50px;font-size:16px}
-.nota{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;font-size:12.5px;color:var(--mut)}
-.nota svg{width:14px;height:14px}
-
-/* ---------- aviso flutuante ---------- */
-.toast{position:fixed;z-index:40;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%) translateY(140px);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:14.5px;font-weight:550;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px);text-align:center}
-.toast.on{transform:translateX(-50%) translateY(0)}
-@media (max-width:699px){.toast{bottom:calc(env(safe-area-inset-bottom) + 86px)}}
-
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-}
-.vscode-acao{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px}.vscode-acao .msg{margin:0}
+@media(hover:hover){.s:hover .toca{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.mais:hover{background:var(--cx)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="topo" id="topo">
-  <div class="wrap">
-    <div class="marca">
-      <img src="icon-192.png" alt="">
-      <div style="min-width:0"><h1>Bob RC</h1><div id="sub">Sessões do Claude Code</div></div>
-    </div>
-    <div id="acoes" hidden>
-      <button class="ib" id="recarregar" aria-label="Atualizar" title="Atualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
-    </div>
-  </div>
+  <svg class="arcos" viewBox="0 0 320 320" aria-hidden="true"><circle cx="190" cy="140" r="34"/><circle cx="190" cy="140" r="78"/><circle cx="190" cy="140" r="122"/></svg>
+  <div class="marca"><b><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M18 7a8 8 0 1 1-12 0"/></svg></b>Bob RC<span id="hora"></span>
+    <button id="recarregar" aria-label="Atualizar" title="Atualizar" hidden><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.640-6.360M21 3v6h-6"/></svg></button></div>
+  <h1 id="titulo">Conectando</h1>
+  <p class="resumo" id="resumo"></p>
 </header>
 
-<div class="wrap">
-  <section id="cfg" class="cfg-wrap" hidden>
-    <div class="cfg">
-      <img src="icon-192.png" alt="">
-      <h2>Conectar ao notebook</h2>
-      <p>Cole a chave do GitHub restrita ao repositório <b>bob-rc-canal</b>. É por ela que este aparelho conversa com o notebook Marilan.</p>
-      <label for="tok">Chave de acesso</label>
-      <input id="tok" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…">
-      <button class="bt pri" id="salvar">Conectar</button>
-      <div class="nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Fica guardada só neste aparelho.</div>
-    </div>
+<main>
+  <section id="cfg" class="cfg" hidden>
+    <p>Cole a chave do GitHub restrita ao repositório <b>bob-rc-canal</b>. É por ela que este aparelho conversa com o notebook Marilan.</p>
+    <label for="tok">Chave de acesso</label>
+    <input id="tok" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…">
+    <button class="bt" id="salvar">Conectar</button>
+    <small>Fica guardada só neste aparelho.</small>
   </section>
-
-  <main id="app" hidden>
-    <section class="pc carregando" id="pc" aria-live="polite"></section>
-
+  <div id="app" hidden>
+    <section id="pc"></section>
     <div id="logins"></div>
-
-    <div class="ferr">
-      <div class="busca">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="filtro" type="search" placeholder="Buscar sessão" autocomplete="off" aria-label="Buscar sessão">
-      </div>
-      <button class="bt pri" id="nova" aria-label="Nova sessão" title="Nova sessão"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Nova sessão</span></button>
-    </div>
-    <div class="msg" id="novamsg"></div>
-
     <div id="lista"></div>
-
     <footer>
-      <button class="bt" id="trocar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M14.5 8.5l2 2"/></svg>Trocar chave de acesso</button>
-      <button class="bt" id="cerebro" onclick="location.href='cerebro.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="6" r="1.8"/><circle cx="19" cy="7" r="1.8"/><circle cx="6" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/><path d="M6.4 7.2 10 10.4M17.5 8.2 14 10.6M7.5 16.9 10.3 13.6M16.5 16.9 13.7 13.6"/></svg>Cérebro do Bob</button>
-      <button class="bt" id="entrarsite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M14.5 8.5l2 2"/></svg>Entrar num site</button>
+      <button class="bt" id="entrarsite">Entrar num site</button>
       <div id="sitesbox" hidden></div>
-      <small>Bob RC · Remote Control do Claude Code</small>
+      <button class="bt" id="cerebro" onclick="location.href='cerebro.html'">Cérebro do Bob</button>
+      <button class="bt" id="trocar">Trocar chave de acesso</button>
     </footer>
-  </main>
-</div>
+  </div>
+</main>
 
+<div class="barra" id="barra" hidden><div class="msg" id="novamsg" role="status"></div><div>
+  <label><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg><input id="filtro" type="search" placeholder="Buscar sessão" autocomplete="off" aria-label="Buscar sessão"></label>
+  <button class="bt" id="nova" aria-label="Nova sessão"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova</button></div></div>
+<dialog id="folha" aria-labelledby="ft"></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -290,43 +196,26 @@ const REPO = "Cadueo/bob-rc-canal";
 const $ = s => document.querySelector(s);
 const getTok = () => { try { return localStorage.getItem("bobrc_token") || ""; } catch (e) { return ""; } };
 const setTok = v => { try { localStorage.setItem("bobrc_token", v); } catch (e) {} };
-let sessoes = [], pendentes = {}, avisos = {}, carregou = false;
+let sessoes = [], pendentes = {}, avisos = {}, carregou = false, velhoAgora = false, naoVoltou = new Set(), nLogins = 0, pcAberto = false, SITES = [], MAQ = {};
 const ui = { _nova: { r: $("#novamsg"), bs: [$("#nova")] } };   // elementos vivos de cada chave de pedido
 const nomeDe = s => String(s.titulo || "Sessão " + s.id);
+const maiuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
 /* ---------- ícones (texto fixo, nunca dado do JSON) ---------- */
-let MAQ = {};
 const ICON = {
-  chave: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3M14.5 8.5l2 2"/>',
-  chrome: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5h8.5M8.97 13.75 4.7 6.4M15.03 13.75 10.8 21"/>',
-  laptop: '<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/>',
-  plug: '<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
-  bat: '<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><path d="M6 10v4"/>',
-  rede: '<path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/>',
-  cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
-  mem: '<rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 11v2M11 11v2M15 11v2M7 17v3M12 17v3M17 17v3"/>',
-  relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
-  alerta: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
-  power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>',
-  check: '<path d="M20 6 9 17l-5-5"/>',
-  x: '<path d="M18 6 6 18M6 6l12 12"/>',
-  term: '<path d="m4 17 6-5-6-5M12 19h8"/>',
-  pausa: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
-  sinal: '<path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/>',
-  queda: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/><path d="M3 3l18 18"/>',
-  abrir: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/>',
-  auto: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
-  vazio: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'
+  lap: '<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 19h20"/>', seta: '<path d="m6 9 6 6 6-6"/>',
+  pontos: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>', ir: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  lua: '<path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/>', cai: '<path d="M12 3v9M18 7a8 8 0 1 1-12 0M4 4l16 16"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>', volta: '<path d="M21 12a9 9 0 1 1-2.640-6.360M21 3v6h-6"/>', term: '<path d="m4 17 6-5-6-5M12 19h8"/>',
+  globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  chave: '<circle cx="7.500" cy="15.500" r="4.500"/><path d="m10.700 12.300 9.300-9.300M17 6l3 3M14.500 8.500l2 2"/>'
 };
-function ic(n) {
-  const t = document.createElement("template");
-  t.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>";
-  return t.content.firstChild;
-}
+function svg(txt) { const t = document.createElement("template"); t.innerHTML = txt; return t.content.firstChild; }
+const ic = n => svg('<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + "</svg>");
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function botao(cls, icone, txt, fn) { const b = el("button", "bt" + (cls ? " " + cls : "")); if (icone) b.append(ic(icone)); b.append(el("span", null, txt)); b.onclick = fn; return b; }
 
 function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("on"), 2600); }
 
@@ -354,126 +243,117 @@ function haQuanto(iso) {
 }
 function tempoLigado(min) { min = Math.round(min); const h = min / 60; return min < 60 ? min + " min" : h < 48 ? Math.round(h) + " h" : Math.round(h / 24) + " dias"; }
 
-/* ---------- cartão do PC ---------- */
-function metrica(icone, rotulo, valor, sub, nivel, pct, dica) {
-  const x = el("div", "met" + (nivel ? " " + nivel : ""));
-  if (dica) x.title = dica;
-  const h = el("div", "met-h"); h.append(ic(icone), el("span", null, rotulo));
-  x.append(h, el("div", "met-v", valor));
-  if (pct != null) { const b = el("div", "barra"), i = el("i"); i.style.width = Math.max(2, Math.min(100, pct)) + "%"; b.append(i); x.append(b); }
-  if (sub) x.append(el("div", "met-s", sub));
-  return x;
+/* ---------- folha: opções e confirmações ---------- */
+function abrirFolha(...x) { const f = $("#folha"); f.replaceChildren(...x); if (!f.open) f.showModal(); }
+const fecharFolha = () => $("#folha").close();
+function tituloFolha(t) { const h = el("h3", null, t); h.id = "ft"; return h; }
+function perguntar(titulo, texto, aviso, rotulo, perigo, fn) {
+  const x = [tituloFolha(titulo), el("p", null, texto)];
+  if (aviso) x.push(el("p", "aviso", aviso));
+  x.push(botao(perigo ? "perigo" : "", null, rotulo, () => { fecharFolha(); fn(); }), botao("claro", null, "Deixar como está", fecharFolha));
+  abrirFolha(...x);
 }
 
-function cabecalhoPC(nome, pill, pillCls, quando) {
-  const h = el("div", "pc-h");
-  const i = el("div", "pc-ico"); i.append(ic("laptop"));
-  const t = el("div", "pc-t"); t.append(el("h2", "pc-nome", "Notebook Marilan"), el("div", "pc-tec", nome || "—"));
-  const dir = el("div", "pc-dir");
-  const p = el("span", "pill " + pillCls); p.append(el("i"), el("span", null, pill));
-  dir.append(p); if (quando) dir.append(el("div", "pc-quando", quando));
-  h.append(i, t, dir);
-  return h;
+/* ---------- topo ---------- */
+function topo(titulo, resumo, ruim, hora) {
+  const t = $("#titulo"); if (t.textContent !== titulo) t.textContent = titulo;
+  $("#resumo").textContent = resumo || ""; $("#topo").className = "topo" + (ruim ? " ruim" : "");
+  if (hora != null) $("#hora").textContent = hora;
+}
+const conta = (n, um, varios) => n ? n + " " + (n > 1 ? varios : um) : "";
+function resumir(d) {
+  const g = agrupar(sessoes), qd = haQuanto(d.atualizado), n = g.pede.length + nLogins, m = d.maquina || {};
+  const hora = velhoAgora ? "Última notícia " + (qd || "sem hora") : "Atualizado " + (qd || "");
+  if (velhoAgora) return topo("O notebook está sem sinal", "Desligado, sem internet ou fora do ar. A lista abaixo é da última notícia.", true, hora);
+  if (m.vscode === false) return topo("O VS Code está fechado", "O notebook está ligado, mas as sessões estão paradas.", true, hora);
+  const partes = [conta(g.trab.length, "trabalhando", "trabalhando"), conta(g.pronta.length, "pronta", "prontas")];
+  let t;
+  if (g.cai.length) {
+    const so = g.cai.every(s => s.processo);
+    t = conta(g.cai.length, so ? "sessão caiu" : "sessão não voltou", so ? "sessões caíram" : "sessões não voltaram");
+    partes.push(conta(n, "com pedido para você", "com pedido para você"));
+  } else t = n ? conta(n, "pediu algo a você", "pediram algo a você") : g.trab.length ? "Tudo andando" : "Nada esperando você";
+  const r = partes.filter(Boolean).join(", ");
+  topo(t, r ? r + "." : n ? "" : "Nenhuma sessão aberta no PC.", false, hora);
 }
 
-function esqueletoPC() {
-  const pc = $("#pc"); pc.className = "pc carregando"; pc.replaceChildren();
-  pc.append(cabecalhoPC("…", "Conectando", "neu", ""));
-  const g = el("div", "mets");
-  for (let k = 0; k < 6; k++) { const m = el("div", "met"); const a = el("div", "sk"); a.style.cssText = "height:11px;width:55%"; const b = el("div", "sk"); b.style.cssText = "height:20px;width:75%;margin-top:10px"; m.append(a, b); g.append(m); }
-  pc.append(g);
+/* ---------- notebook ---------- */
+function linhaPC(cls, icone, titulo, sub, abre) {
+  const b = el("button", "pcl" + (cls ? " " + cls : "")), t = el("span", null, titulo); t.append(el("small", null, sub)); b.append(ic(icone), t);
+  if (abre) { b.append(ic("seta")); b.setAttribute("aria-expanded", String(pcAberto)); } else b.disabled = true;
+  return b;
 }
-
-function erroPC(msg) {
-  const pc = $("#pc"); pc.className = "pc ruim"; pc.replaceChildren();
-  pc.append(cabecalhoPC("", "Sem dados", "ruim", ""));
-  const a = el("div", "alertas"), l = el("div", "alerta"); l.append(ic("alerta"), el("span", null, "Não foi possível ler o canal: " + msg));
-  a.append(l); pc.append(a);
-}
+function esqueletoPC() { $("#pc").replaceChildren(linhaPC("neu", "lap", "Notebook Marilan", "Buscando a última notícia", false)); }
+function erroPC(msg) { topo("Sem contato com o PC", "Não consegui ler o canal: " + msg + ".", true, ""); $("#pc").replaceChildren(linhaPC("err", "cai", "Sem dados do notebook", msg, false)); }
 
 function desenharPC(d, velho) {
-  const m = d.maquina || {}, mets = [], alertas = [];
+  const m = d.maquina || {}, mets = [], alertas = [], met = (r, v, sub, cls) => mets.push([r, v, sub, cls]);
   MAQ = m;
   if (m.bateria != null || m.tomada != null) {
-    const bat = typeof m.bateria === "number" ? "Bateria " + Math.round(m.bateria) + "%" : "";
-    if (m.tomada === false) {
-      mets.push(metrica("bat", "Energia", bat || "Na bateria", "Fora da tomada", "ruim", null, "Fora da tomada: a energia pode ter caído"));
-      alertas.push(["ruim", "Fora da tomada: a energia pode ter caído."]);
-    } else if (m.tomada === true) mets.push(metrica("plug", "Energia", "Na tomada", [bat, m.carregando ? "carregando" : ""].filter(Boolean).join(" · ") || "Sem bateria", "", null, "Na tomada"));
-    else mets.push(metrica("bat", "Energia", bat || "—",m.carregando ? "Carregando" : "Tomada: sem informação", "", null, "Bateria"));
+    met("Bateria", typeof m.bateria === "number" ? Math.round(m.bateria) + "%" : "—", m.tomada === false ? "Fora da tomada" : m.carregando ? "Carregando" : m.tomada ? "Na tomada" : "", m.tomada === false ? "ruim" : "");
+    if (m.tomada === false) alertas.push(["ruim", "Fora da tomada: a energia pode ter caído."]);
   }
-  if (m.rede_ms === null) {
-    mets.push(metrica("rede", "Rede Marilan", "Fora", "Sem acesso ao SAP", "ruim", null, "O PC não alcança o SAP: rede interna fora"));
-    alertas.push(["ruim", "Rede Marilan fora: o notebook não alcança o SAP."]);
-  } else if (typeof m.rede_ms === "number") mets.push(metrica("rede", "Rede Marilan", Math.round(m.rede_ms) + " ms", m.rede_ms > 1500 ? "Lenta até o SAP PRD" : "Até o SAP PRD", m.rede_ms > 1500 ? "av" : "", null, "Tempo para alcançar o SAP PRD"));
-  if (typeof m.cpu === "number") mets.push(metrica("cpu", "CPU", Math.round(m.cpu) + "%", m.cpu >= 90 ? "Processador no limite" : "Processador", m.cpu >= 90 ? "alto" : "", m.cpu, "Uso do processador"));
-  if (typeof m.mem === "number") mets.push(metrica("mem", "Memória", Math.round(m.mem) + "%", m.mem >= 90 ? "Memória quase cheia" : "Em uso", m.mem >= 90 ? "alto" : "", m.mem, "Uso da memória"));
+  if (m.rede_ms === null) { met("Rede Marilan", "Fora", "Sem acesso ao SAP", "ruim"); alertas.push(["ruim", "Rede Marilan fora: o notebook não alcança o SAP."]); }
+  else if (typeof m.rede_ms === "number") met("Rede Marilan", Math.round(m.rede_ms) + " ms", m.rede_ms > 1500 ? "Lenta até o SAP" : "Até o SAP PRD", m.rede_ms > 1500 ? "av" : "");
+  if (m.vscode != null) { met("VS Code", m.vscode ? "Aberto" : "Fechado", "", m.vscode ? "" : "ruim"); if (!m.vscode) alertas.push(["ruim", "O VS Code não responde. Deve estar fechado."]); }
+  if (typeof m.cpu === "number") met("Processador", Math.round(m.cpu) + "%", m.cpu >= 90 ? "No limite" : "", m.cpu >= 90 ? "alto" : "");
+  if (typeof m.mem === "number") met("Memória", Math.round(m.mem) + "%", m.mem >= 90 ? "Quase cheia" : "", m.mem >= 90 ? "alto" : "");
   if (typeof m.ligado_min === "number") {
-    const rec = m.ligado_min < 30;
-    mets.push(metrica("relogio", "Ligado há", tempoLigado(m.ligado_min), rec ? "Reiniciou há pouco" : "Desde o último reinício", rec ? "av" : "", null, rec ? "O PC reiniciou há pouco" : "Tempo desde o último reinício"));
-    if (rec) alertas.push(["av", "O notebook reiniciou há pouco (" + tempoLigado(m.ligado_min) + ")."]);
+    const rec = m.ligado_min < 30; met("Ligado há", tempoLigado(m.ligado_min), rec ? "Reiniciou há pouco" : "", rec ? "av" : "");
+    if (rec) alertas.push(["av", "Reiniciou há " + tempoLigado(m.ligado_min) + ". As sessões voltam sozinhas."]);
   }
-  if (m.vscode != null) {
-    if (m.vscode === false) {
-      mets.push(metrica("code", "VS Code", "Fora", "Não responde", "ruim", null, "O motor do VS Code não responde: o VS Code está fechado?"));
-      alertas.push(["ruim", "VS Code fora: o motor não responde. Está fechado?"]);
-    } else mets.push(metrica("code", "VS Code", "Aberto", "Respondendo", "", null, "Motor do VS Code respondendo"));
-  }
+  for (const a of separarNaoVoltou(d)) alertas.push(["av", a]);
 
-  for (const a of (Array.isArray(d.avisos) ? d.avisos : [])) alertas.push(["av", String(a)]);
-
-  let pill = "Online", pillCls = "ok", cls = "pc";
-  if (velho) {
-    pill = "Sem sinal"; pillCls = "ruim"; cls += " ruim velho";
-    alertas.length = 0;
-    alertas.push(["ruim", "PC sem sinal" + (haQuanto(d.atualizado) ? " " + haQuanto(d.atualizado) : "") + ": desligado, sem internet ou vigia parado. Os números abaixo são da última notícia."]);
-  } else if (alertas.some(a => a[0] === "ruim")) { pill = "Online · atenção"; pillCls = "ruim"; cls += " ruim"; }
-  else if (alertas.length) { pill = "Online · atenção"; pillCls = "av"; cls += " atencao"; }
-
-  const pc = $("#pc"); pc.className = cls; pc.replaceChildren();
-  const qd = haQuanto(d.atualizado);
-  pc.append(cabecalhoPC(m.nome, pill, pillCls, qd ? "Atualizado " + qd : ""));
-  const a = el("div", "alertas");
-  alertas.forEach(([n, txt]) => { const l = el("div", "alerta" + (n === "av" ? " av" : "")); l.append(ic("alerta"), el("span", null, txt)); a.append(l); });
-  pc.append(a);
+  const ruim = alertas.some(a => a[0] === "ruim"), qd = haQuanto(d.atualizado);
+  let l;
+  if (velho) { alertas.length = 0; l = linhaPC("err", "cai", "Notebook sem sinal" + (qd ? " " + qd : ""), "Os números são da última notícia", true); }
+  else if (alertas.length) { alertas.sort((a, b) => (a[0] === "av") - (b[0] === "av")); l = linhaPC(ruim ? "err" : "av", "lap", "Notebook ligado, com atenção", alertas.shift()[1], true); }
+  else l = linhaPC("", "lap", "Notebook ligado", "Na tomada, rede e VS Code funcionando", true);
+  const dl = el("dl"); dl.hidden = !pcAberto;
+  for (const [r, v, sub, cls] of mets) { const x = el("div"), dd = el("dd", cls || "", v); if (sub) dd.append(el("small", null, sub)); x.append(el("dt", null, r), dd); dl.append(x); }
+  l.onclick = () => { pcAberto = !pcAberto; dl.hidden = !pcAberto; l.setAttribute("aria-expanded", String(pcAberto)); };
+  const pc = $("#pc"); pc.replaceChildren(l, dl, ...alertas.map(([n, t]) => el("div", "alerta" + (n === "av" ? " av" : ""), t)));
   if (m.vscode === false && !velho) {
-    const linha = el("div", "vscode-acao"), msg = el("div", "msg");
-    const bt = el("button", "bt", "Subir o VS Code");
-    bt.onclick = () => { if (confirm(`Abrir o VS Code no notebook?
-
-As sessões que estavam abertas são reabertas na mesma conversa.`)) pedido("abrir-vscode", "_vscode", { ok: "VS Code aberto. As sessões estão voltando.", toast: "VS Code aberto", andando: "O PC está abrindo o VS Code…" }); };
-    linha.append(bt, msg); pc.append(linha);
-    ui["_vscode"] = { r: msg, bs: [bt] }; pintar("_vscode");
+    const x = el("div", "vscode"), msg = el("div", "msg");
+    const bt = botao("", null, "Abrir o VS Code", () => perguntar("Abrir o VS Code no notebook?", "As sessões que estavam abertas voltam na mesma conversa.", "", "Abrir o VS Code", false,
+      () => pedido("abrir-vscode", "_vscode", { ok: "VS Code aberto. As sessões estão voltando.", toast: "VS Code aberto", andando: "O PC está abrindo o VS Code…" })));
+    x.append(bt, msg); pc.append(x); ui._vscode = { r: msg, bs: [bt] }; pintar("_vscode");
   }
-  if (mets.length) { const g = el("div", "mets"); g.append(...mets); pc.append(g); }
   desenharLogin(d, velho);
 }
-
+/* O PC avisa por texto quais conversas não voltaram: as que estão na lista ganham grupo próprio; o resto fica como alerta. */
+function separarNaoVoltou(d) {
+  naoVoltou = new Set(); const sobra = [];
+  for (const a of (Array.isArray(d.avisos) ? d.avisos : []).map(String)) {
+    const p = a.match(/^Não voltou[^:]*: (.*?)(\. Toque em Acordar\.)?$/); let r = p ? p[1] : null;
+    if (r != null) for (const s of sessoes.filter(s => !s.processo).sort((x, y) => nomeDe(y).length - nomeDe(x).length))
+      if (r.includes(nomeDe(s))) { naoVoltou.add(s.id); r = r.replace(nomeDe(s), ""); }
+    if (r == null || r.replace(/[,\s]/g, "")) sobra.push(a);
+  }
+  return sobra;
+}
 
 /* ---------- login nos sites (Dú, 25.11.2026) ----------
    Cartão só quando o Bob pede (pedir_login.mjs). O toque do Dú cria a issue "login <host>" e o PC roda o script dele,
    que acha a senha pelas variáveis do Windows. O Bob nunca toca aqui. */
-let SITES = [];
 function entrarSite(host, titulo, chave) {
   pedido("login " + host, chave, { ok: `${titulo}: sessão pronta. O Bob já pode usar.`, toast: "Login feito", andando: "O PC está entrando no site…" });
 }
 function desenharLogin(d, velho) {
-  SITES = d.sites || [];
+  SITES = d.sites || []; nLogins = 0;
   const box = $("#logins"); box.replaceChildren();
-  if (velho) return;
-  for (const p of (d.pedidos_login || [])) {
-    const chave = "_login_" + p.host, c = el("article", "card login");
-    const top = el("div", "card-top"), sico = el("div", "sico"); sico.append(ic("chave"));
-    const t = el("div", "t");
-    t.append(el("h3", "nome", "Bob precisa entrar em " + p.titulo));
-    t.append(el("div", "meta", [p.motivo, haQuanto(p.hora)].filter(Boolean).join(" · ")));
-    top.append(sico, t); c.append(top);
-    if (p.sem_senha) c.append(el("div", "sem", p.sem_senha));
-    const r = el("div", "msg"), acts = el("div", "acts"), b = botao("pri", "chave", "Entrar");
-    b.onclick = () => entrarSite(p.host, p.titulo, chave);
-    acts.append(b); c.append(r, acts); box.append(c);
-    ui[chave] = { r, bs: [b] }; pintar(chave);
+  if (velho || !(d.pedidos_login || []).length) return;
+  const u = el("ul"), h = el("h2", null, "Login para o Bob");
+  for (const p of d.pedidos_login) {
+    nLogins++;
+    const chave = "_login_" + p.host, c = el("li", "s pede"), bola = el("span", "bola"), t = el("div", "txt"), r = el("div", "msg"); bola.append(ic("chave"));
+    t.append(el("span", "nome", "Entrar em " + p.titulo), el("div", "linha", haQuanto(p.hora))); c.append(bola, t);
+    if (p.motivo) c.append(el("p", "quer", p.motivo));
+    if (p.sem_senha) c.append(el("p", "sem", p.sem_senha));
+    const b = botao("", null, "Entrar", () => entrarSite(p.host, p.titulo, chave));
+    c.append(r, b); u.append(c); ui[chave] = { r, bs: [b] }; pintar(chave);
   }
+  box.append(h, u);
 }
 function listaSites() {
   const box = $("#sitesbox");
@@ -481,123 +361,111 @@ function listaSites() {
   box.replaceChildren();
   if (!SITES.length) box.append(el("small", null, "Nenhum site conhecido ainda. Eles aparecem aqui depois do 1º login pedido pelo Bob."));
   for (const s of SITES) {
-    const chave = "_site_" + s.id, b = el("button", "bt", s.titulo);
+    const chave = "_site_" + s.id, m = el("div", "msg");
+    const b = botao("", null, s.titulo, () => perguntar(`Entrar em ${s.titulo}?`, "O PC preenche o login com as tuas variáveis e grava a sessão para o Bob usar.", "", "Entrar", false, () => entrarSite(s.id, s.titulo, chave)));
     b.title = s.hora ? (s.ok ? "último login ok " : "último login falhou ") + haQuanto(s.hora) : "ainda sem login";
-    b.onclick = () => { if (confirm(`Entrar em ${s.titulo} no PC?
-
-O PC preenche o login com as tuas variáveis e grava a sessão para o Bob usar.`)) entrarSite(s.id, s.titulo, chave); };
-    const m = el("div", "msg"); ui[chave] = { r: m, bs: [b] };
-    box.append(b, m);
+    ui[chave] = { r: m, bs: [b] }; box.append(b, m); pintar(chave);
   }
   box.hidden = false;
 }
 
 /* ---------- sessões ---------- */
-function estado(s) {
-  if (!s.processo) return { k: "parada", rot: "Parada", ico: "pausa" };
-  if (s.rc === "caido") return { k: "cai", rot: "RC caído", ico: "queda" };
-  if (s.onde !== "claude-vscode") return { k: "term", rot: s.rc === "ligado" ? "No terminal · RC ligado" : "No terminal", ico: "term" };
-  if (s.rc === "ligado") return { k: "ok", rot: "RC ligado", ico: "sinal" };
-  return { k: "run", rot: "Aberta", ico: "sinal", dica: "Não sei se o Remote Control dela está ligado" };
-}
-/* true = trabalhando, false = esperando o Dú, null = não sei. O status vem do próprio Claude; sem ele, do painel. */
+/* true = trabalhando, false = parada esperando, null = não sei. O status vem do próprio Claude; sem ele, do painel. */
 function trabalhando(s) {
   if (!s.processo) return null;
   if (s.status) return s.status === "busy";
   const p = s.painel; return p && !p.parada ? !!p.ferramenta : null;
 }
+/* O que ela pediu ao Dú: a ETAPA publicada pelo painel, ou a pergunta/permissão aberta ("waiting" do Claude). */
+function pedidoDe(s) {
+  const vez = s.painel && s.painel.vez;
+  if (!s.processo || trabalhando(s)) return null;
+  return vez ? maiuscula(String(vez)) : s.status === "waiting" ? "Parou numa pergunta ou permissão e espera sua resposta." : null;
+}
+function grupoDe(s) {
+  if (s.processo ? s.rc === "caido" : naoVoltou.has(s.id)) return "cai";
+  return !s.processo ? "fechada" : pedidoDe(s) ? "pede" : trabalhando(s) ? "trab" : "pronta";
+}
+function agrupar(l) { const g = { cai: [], pede: [], trab: [], pronta: [], fechada: [] }; l.forEach(s => g[grupoDe(s)].push(s)); return g; }
 const linkDe = s => s.processo && /^[A-Za-z0-9_-]{8,80}$/.test(s.ponte || "") ? "https://claude.ai/code/" + s.ponte : null;
+function ligar(a, s) { a.href = linkDe(s); a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
 
-function botao(cls, icone, txt) { const b = el("button", "bt " + cls); if (icone) b.append(ic(icone)); b.append(el("span", null, txt)); return b; }
-
+function anel(s, gira) {
+  const c = s.painel && s.painel.conta && s.painel.conta.ctxPct, tem = typeof c === "number" && isFinite(c), p = tem ? Math.max(0, Math.min(100, Math.round(c))) : 0, L = 138.23;
+  const a = el("span", "anel" + (p >= 75 ? " alto" : "")); if (tem) a.title = "Contexto usado";
+  a.append(svg('<svg viewBox="0 0 52 52" aria-hidden="true"><circle class="f" cx="26" cy="26" r="22"/>' + (p ? `<circle class="v" cx="26" cy="26" r="22" stroke-dasharray="${p / 100 * L} ${L}"/>` : "") + (gira ? '<circle class="g" cx="26" cy="26" r="22"/>' : "") + "</svg>"), tem ? el("span", null, p + "%") : ic("chat"));
+  return a;
+}
 function cartao(s) {
-  const st = estado(s), ligado = s.processo && s.rc === "ligado";
-  const c = el("article", "card st-" + st.k);
-  const top = el("div", "card-top");
-  const sico = el("div", "sico"); sico.append(ic(st.ico));
-  const t = el("div", "t");
-  const n = el("h3", "nome", nomeDe(s)); n.title = nomeDe(s);
-  const m = el("div", "meta");
-  const onde = s.onde === "claude-vscode" ? "VS Code" : s.onde === "cli" ? "Terminal" : null;
-  const bd = el("span", "badge", st.rot); if (st.dica) bd.title = st.dica;
-  const tb = trabalhando(s); m.append(bd);
-  if (tb !== null) m.append(el("span", "agora" + (tb ? " trab" : ""), tb ? "Trabalhando" : "Esperando você"));
-  if (s.conta && s.conta !== 1) m.append(el("span", "badge conta2", s.conta === 2 ? "Conta 2" : "Contas " + s.conta));
-  m.append(el("span", null, [s.processo && onde && st.k !== "term" && tb === null ? onde : null, haQuanto(s.ultima)].filter(Boolean).join(" · ")));
-  t.append(n, m);
-  if (s.auto) { const a = el("div", "auto"); a.append(ic("auto"), el("span", null, "Religada sozinha às " + s.auto)); t.append(a); }
-  top.append(sico, t);
-
-  const r = el("div", "msg");
-  const acts = el("div", "acts"), bs = [], link = linkDe(s);
-  if (s.processo && s.onde === "claude-vscode") {
-    const aberto = MAQ.chrome === true;
-    const cb = el("button", "bt so-ico" + (aberto ? " on" : "")); cb.append(ic("chrome"));
-    cb.title = aberto ? "Chrome do PC ligado: a sessão já enxerga o navegador" : "Abrir o Chrome do PC para a sessão usar o navegador";
-    cb.setAttribute("aria-label", aberto ? "Chrome ligado" : "Abrir o Chrome");
-    cb.onclick = () => chrome(s); acts.append(cb); bs.push(cb);
+  const g = grupoDe(s), link = linkDe(s), fora = g === "cai" || g === "fechada", c = el("li", "s " + g), t = el("div", "txt"), l = el("div", "linha"), r = el("div", "msg"), bs = [];
+  if (fora) { const b = el("span", "bola"); b.append(ic(g === "cai" ? "cai" : "lua")); c.append(b); } else c.append(anel(s, g === "trab"));
+  let n;
+  if (fora) n = el("span", "nome", nomeDe(s));
+  else if (link) n = ligar(el("a", "nome toca", nomeDe(s)), s);
+  else { n = el("button", "nome toca", nomeDe(s)); n.onclick = () => opcoes(s); }
+  if (s.conta) l.append(el("span", "conta" + (s.conta === 2 ? " c2" : ""), (typeof s.conta === "number" ? "Conta " : "Contas ") + s.conta));
+  const qd = haQuanto(s.ultima), vez = s.painel && s.painel.vez;
+  l.append(el("span", "faz", g === "cai" ? (s.processo ? "O Remote Control caiu" : "Não voltou com o VS Code") : g === "fechada" ? (qd ? "Usada " + qd : "Fechada")
+    : g === "trab" ? maiuscula(String(s.painel && s.painel.ferramenta || "Trabalhando")) : g === "pede" ? qd : s.onde !== "claude-vscode" ? "No terminal" : qd ? "Última mensagem " + qd : "Aberta"));
+  if (g === "fechada" && vez) l.append(el("span", null, "Ficou em: " + vez));
+  t.append(n, l); c.append(t);
+  if (s.pode_acordar && (fora || !link)) { const b = botao("mini", null, "Acordar", () => acordar(s)); c.append(b); bs.push(b); }
+  if (s.processo) { const m = el("button", "mais"); m.append(ic("pontos")); m.setAttribute("aria-label", "Opções de " + nomeDe(s)); m.onclick = () => opcoes(s); c.append(m); }
+  if (g === "pede") {
+    c.append(el("p", "quer", pedidoDe(s)));
+    if (link) { const a = ligar(el("a", "bt"), s); a.append(el("span", null, "Abrir e responder"), ic("ir")); a.setAttribute("aria-hidden", "true"); a.tabIndex = -1; c.append(a); }
   }
-  let b;   // acordar/reiniciar: em destaque só quando é o que falta fazer (parada ou RC caído)
-  if (!s.pode_acordar) { b = botao("mudo", "term", "No terminal"); b.dataset.fixo = "1"; }
-  else if (!s.processo || s.rc === "caido") b = botao("pri", "power", "Acordar");
-  else if (link) { b = el("button", "bt so-ico"); b.append(ic("auto")); b.title = "Acordar de novo: só se ela não aparecer no app do Claude"; b.setAttribute("aria-label", "Acordar de novo"); }
-  else b = botao("claro", "power", "Acordar");
-  b.onclick = () => acordar(s); bs.push(b);
-  const reiniciar = b.classList.contains("so-ico");
-  if (reiniciar) acts.append(b);
-  if (s.processo && s.onde === "claude-vscode") {
-    const f = botao("ghost fim", "x", "Fechar"); f.title = "Fechar a aba no VS Code";
-    f.onclick = () => fechar(s); acts.append(f); bs.push(f);
-  }
-  if (!reiniciar) { if (!acts.querySelector(".fim")) b.classList.add("fim"); acts.append(b); }
-  if (link && s.rc !== "caido") {
-    const a = el("a", "bt pri"); a.append(ic("abrir"), el("span", null, "Abrir")); a.href = link; a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.title = s.conta === 2 ? "Abre a conversa no Claude (precisa estar com a conta 2)" : "Abre a conversa no Claude"; acts.append(a);
-  }
-  c.append(top, r, acts);
-  ui[s.id] = { r, bs }; pintar(s.id);
+  c.append(r); ui[s.id] = { r, bs }; pintar(s.id);
   return c;
+}
+function opcoes(s) {
+  const link = linkDe(s), g = grupoDe(s), ctx = s.painel && s.painel.conta && s.painel.conta.ctxPct;
+  const frases = [{ cai: "O Remote Control dela caiu", pede: "Esperando você", trab: "Trabalhando agora", pronta: "Pronta para conversar" }[g] || "Fechada"];
+  if (typeof ctx === "number") frases.push("Contexto em " + Math.round(ctx) + "%");
+  if (s.auto) frases.push("Religada sozinha às " + s.auto);
+  if (link && s.conta === 2) frases.push("Para abrir, o app do Claude precisa estar na conta 2");
+  if (!s.pode_acordar) frases.push("Ela está no terminal, então não dá para reiniciar daqui");
+  const x = [tituloFolha(nomeDe(s)), el("p", null, frases.join(". ") + ".")];
+  if (link) { const a = ligar(el("a", "bt"), s); a.append(el("span", null, "Abrir conversa"), ic("ir")); a.onclick = fecharFolha; x.push(a); }
+  if (pendentes[s.id]) x.push(el("p", "aviso", "Já tem um pedido em andamento para ela."));
+  else {
+    const vs = s.processo && s.onde === "claude-vscode";
+    if (vs) x.push(botao("claro", "globo", MAQ.chrome === true ? "Chrome do PC já aberto: conferir" : "Abrir o Chrome do PC", () => { fecharFolha(); chrome(s); }));
+    if (s.pode_acordar) x.push(botao("claro", "volta", "Reiniciar", () => acordar(s)));
+    if (vs) x.push(botao("perigo", "x", "Fechar", () => fechar(s)));
+  }
+  abrirFolha(...x);
 }
 
 function esqueletoLista() {
-  const el0 = $("#lista"); el0.replaceChildren();
-  const g = el("div", "grupo"), h = el("div", "secao"), hs = el("div", "sk"); hs.style.cssText = "height:13px;width:130px"; h.append(hs);
-  const grade = el("div", "grade");
+  const u = el("ul");
   for (let k = 0; k < 4; k++) {
-    const c = el("div", "card esq"), top = el("div", "card-top"), i = el("div", "sico sk"), t = el("div", "t");
-    const a = el("div", "sk"); a.style.cssText = "height:15px;width:" + (60 + k * 8) + "%";
-    const b = el("div", "sk"); b.style.cssText = "height:12px;width:40%;margin-top:10px";
-    t.append(a, b); top.append(i, t);
-    const ac = el("div", "acts"), bt = el("div", "sk"); bt.style.cssText = "height:44px;width:110px;border-radius:13px"; ac.append(bt);
-    c.append(top, ac); grade.append(c);
+    const c = el("li", "s"), b = el("span", "bola sk"), t = el("div", "txt"), a = el("div", "sk"), d = el("div", "sk");
+    a.style.cssText = "height:16px;width:" + (55 + k * 9) + "%"; d.style.cssText = "height:12px;width:38%;margin-top:9px"; t.append(a, d); c.append(b, t); u.append(c);
   }
-  g.append(h, grade); el0.append(g);
+  $("#lista").replaceChildren(u); desenhar.feito = null;
 }
-
 function desenhar() {
   if (!carregou) { esqueletoLista(); return; }
-  const f = $("#filtro").value.trim().toLowerCase(), lista = $("#lista");
-  const vis = sessoes.filter(x => !f || nomeDe(x).toLowerCase().includes(f));
+  const bruto = $("#filtro").value.trim(), f = bruto.toLowerCase(), lista = $("#lista");
+  // nada mudou: não refaz a lista (o dedo não perde o toque e o anel não pula)
+  const chave = JSON.stringify([sessoes, f, [...naoVoltou], Math.floor(Date.now() / 60000)]);
+  if (chave === desenhar.feito) return; desenhar.feito = chave;
+  const vis = sessoes.filter(x => !f || nomeDe(x).toLowerCase().includes(f)), sai = [];
   for (const k in ui) if (k[0] !== "_") delete ui[k];
-  lista.replaceChildren();
-  if (!vis.length) {
-    const v = el("div", "vazio"); v.append(ic("vazio"), el("div", null, f ? "Nenhuma sessão com “" + $("#filtro").value.trim() + "”." : "Nenhuma sessão encontrada."));
-    lista.append(v); return;
-  }
   if (f) {   // filtro ligado nunca pode passar por "lista sumiu" (Dú, 21.11.2026)
-    const fx = el("div", "filtrando"), lb = el("button", "bt", "Mostrar todas");
-    fx.append(el("span", null, "Mostrando " + vis.length + " de " + sessoes.length + " — busca “" + $("#filtro").value.trim() + "”"), lb);
-    lb.onclick = () => { $("#filtro").value = ""; desenhar(); };
-    lista.append(fx);
+    const fx = el("div", "filtrando");
+    fx.append(el("span", null, `Mostrando ${vis.length} de ${sessoes.length} com “${bruto}”`), botao("mini", null, "Mostrar todas", () => { $("#filtro").value = ""; desenhar(); }));
+    sai.push(fx);
   }
-  const grupos = [["No VS Code agora", vis.filter(s => s.processo)], ["Conversas recentes", vis.filter(s => !s.processo)]];
-  for (const [titulo, itens] of grupos) {
+  if (!vis.length) sai.push(el("p", "vazio", f ? "Nenhuma sessão com esse nome." : "Nenhuma sessão encontrada."));
+  const g = agrupar(vis);
+  for (const [t, itens, sub] of [["Precisam acordar", g.cai], ["Esperando você", g.pede], ["Trabalhando", g.trab], ["Prontas para conversar", g.pronta], ["Fechadas", g.fechada, "últimos 7 dias"]]) {
     if (!itens.length) continue;
-    const g = el("section", "grupo"), h = el("h2", "secao");
-    h.append(el("span", null, titulo), el("span", "n", String(itens.length)));
-    const grade = el("div", "grade"); itens.forEach(s => grade.append(cartao(s)));
-    g.append(h, grade); lista.append(g);
+    const x = el("section"), h = el("h2", null, t), u = el("ul"); h.append(el("small", null, sub || String(itens.length)));
+    u.append(...itens.map(cartao)); x.append(h, u); sai.push(x);
   }
+  lista.replaceChildren(...sai);
 }
 
 async function carregar() {
@@ -611,36 +479,40 @@ async function carregar() {
     sessoes = Array.isArray(d.sessoes) ? d.sessoes.filter(s => s && s.id != null) : [];
     carregou = true;
     const t = d.atualizado ? new Date(d.atualizado).getTime() : NaN;
-    const velho = !isFinite(t) || (Date.now() - t) / 60000 > 2.5;
-    $("#sub").textContent = "Sessões do Claude Code"; $("#sub").className = "";
-    desenharPC(d, velho);
-    desenhar();
+    velhoAgora = !isFinite(t) || (Date.now() - t) / 60000 > 2.5;
+    desenharPC(d, velhoAgora); resumir(d); desenhar();
   } catch (e) {
     if (meu !== carregar.seq) return;
     if (/chave/.test(e.message)) { mostrarCfg(e.message); return; }
-    $("#sub").textContent = e.message; $("#sub").className = "ruim";
-    if (!carregou) { erroPC(e.message); $("#lista").replaceChildren(); }
+    if (!carregou) { erroPC(e.message); $("#lista").replaceChildren(); } else $("#hora").textContent = maiuscula(e.message);
   } finally { if (meu === carregar.seq) bt.classList.remove("gira"); }
 }
 
 /* estado de cada pedido fica aqui (não no DOM), para sobreviver ao redesenho da lista */
-function aviso(chave, cls, txt, ms) {
+function aviso(chave, cls, txt, ms, pct) {
   const a = avisos[chave]; if (a && a.h) clearTimeout(a.h);
   if (!cls) delete avisos[chave];
-  else { avisos[chave] = { cls, txt }; if (ms) avisos[chave].h = setTimeout(() => aviso(chave), ms); }
+  else { avisos[chave] = { cls, txt, pct }; if (ms) avisos[chave].h = setTimeout(() => aviso(chave), ms); }
   pintar(chave);
 }
 function pintar(chave) {
   const u = ui[chave]; if (!u) return;
   const a = avisos[chave];
-  u.r.className = a ? "msg on " + a.cls : "msg"; u.r.textContent = a ? a.txt : "";
-  u.bs.forEach(b => { b.disabled = b.dataset.fixo === "1" || !!pendentes[chave]; });
+  u.r.className = a ? "msg on " + a.cls : "msg";
+  if (!a) u.r.replaceChildren();
+  else if (a.cls === "wait" && u.b && u.espera) { u.t.textContent = a.txt; u.b.style.width = a.pct + "%"; }   // mesma barra: ela anda em vez de recomeçar
+  else {
+    u.t = el("span", null, a.txt); u.b = null; u.espera = a.cls === "wait";
+    if (a.cls === "wait") { const p = el("div", "passos"); u.b = el("i"); u.b.style.width = (a.pct || 8) + "%"; p.append(u.b); u.r.replaceChildren(u.t, p); } else u.r.replaceChildren(u.t);
+  }
+  if (!a) u.espera = false;
+  u.bs.forEach(b => { b.disabled = !!pendentes[chave]; });
 }
 
 async function pedido(titulo, chave, msgs) {
   if (pendentes[chave]) return;
   pendentes[chave] = true;
-  aviso(chave, "wait", "Pedido enviado ao PC…");
+  aviso(chave, "wait", "Pedido enviado ao PC…", 0, 8);
   try {
     const is = await gh("POST", "/issues", { title: titulo, body: msgs.corpo || "" });
     const t0 = Date.now(), seg = () => Math.round((Date.now() - t0) / 1000);
@@ -662,7 +534,7 @@ async function pedido(titulo, chave, msgs) {
         return;
       }
       if (i.comments > 0) pegou = true;
-      aviso(chave, "wait", `${pegou || seg() < 12 ? msgs.andando : "Esperando o PC pegar o pedido…"} ${seg()} s`);
+      aviso(chave, "wait", `${pegou || seg() < 12 ? msgs.andando : "Esperando o PC pegar o pedido…"} ${seg()} s`, 0, pegou ? Math.round(94 - 54 * Math.exp(-seg() / 25)) : 20);
     }
     delete pendentes[chave];
     if (pegou) { aviso(chave, "err", "O PC ainda está nisso há 15 min. Confira a lista daqui a pouco.", 20000); return; }
@@ -677,46 +549,33 @@ async function pedido(titulo, chave, msgs) {
 }
 
 function acordar(s) {
-  const tit = nomeDe(s), ocup = trabalhando(s) ? "\n\nATENÇÃO: ela está trabalhando agora e vai parar no meio." : "";
-  if (s.processo && s.rc === "ligado" && !confirm(`"${tit}" já está com o RC ligado.${ocup}
-
-Só vale reiniciar se ela não aparecer no app do Claude. Reiniciar mesmo assim?`)) return;
-  if (s.processo && s.rc !== "ligado" && !confirm(`"${tit}" está aberta no VS Code.${ocup}
-
-Acordar reinicia o processo dela na mesma aba. A conversa fica salva. Continuar?`)) return;
-  pedido("acordar " + s.id, s.id, { corpo: s.titulo || "", ok: "Acordada. Abra no app do Claude.", toast: `"${tit}" acordada`, andando: "O PC está acordando a sessão…" });
+  const tit = nomeDe(s), manda = () => pedido("acordar " + s.id, s.id, { corpo: s.titulo || "", ok: "Acordada. Abra no app do Claude.", toast: `"${tit}" acordada`, andando: "O PC está acordando a sessão…" });
+  if (!s.processo) return manda();
+  perguntar(`Reiniciar “${tit}”?`, s.rc === "ligado" ? "O Remote Control dela já está ligado. Só vale reiniciar se ela não aparecer no app do Claude. A conversa fica salva."
+    : "Ela está aberta no VS Code e reinicia na mesma aba. A conversa fica salva.", trabalhando(s) ? "Ela está trabalhando agora e vai parar no meio." : "", "Reiniciar sessão", false, manda);
 }
-
 function chrome(s) {
-  const tit = nomeDe(s);
-  if (MAQ.chrome === true && !confirm(`O Chrome do PC já está aberto.
-
-Se "${tit}" não enxerga o navegador, peça a ela para listar os navegadores conectados. Conferir mesmo assim?`)) return;
-  pedido("chrome " + s.id, s.id, { ok: "Chrome aberto no PC. A extensão conecta em até 1 min.", toast: "Chrome do PC aberto", andando: "O PC está abrindo o Chrome…" });
+  const tit = nomeDe(s), manda = () => pedido("chrome " + s.id, s.id, { ok: "Chrome aberto no PC. A extensão conecta em até 1 min.", toast: "Chrome do PC aberto", andando: "O PC está abrindo o Chrome…" });
+  if (MAQ.chrome !== true) return manda();
+  perguntar("O Chrome do PC já está aberto", `Se “${tit}” não enxerga o navegador, peça a ela para listar os navegadores conectados.`, "", "Conferir mesmo assim", false, manda);
 }
-
 function fechar(s) {
   const tit = nomeDe(s);
-  if (!confirm(`Fechar "${tit}" no VS Code?${trabalhando(s) ? "\n\nATENÇÃO: ela está trabalhando agora." : ""}
-
-O processo é encerrado e a aba fecha. A conversa fica salva em "Conversas recentes" para reabrir depois.`)) return;
-  pedido("fechar " + s.id, s.id, { corpo: s.titulo || "", ok: "Fechada. A conversa continua salva.", toast: `"${tit}" fechada`, andando: "O PC está fechando a aba…" });
+  perguntar(`Fechar “${tit}”?`, "A aba fecha no VS Code. A conversa fica salva em Fechadas para você acordar depois.", trabalhando(s) ? "Ela está trabalhando agora e vai parar no meio." : "", "Fechar sessão", true,
+    () => pedido("fechar " + s.id, s.id, { corpo: s.titulo || "", ok: "Fechada. A conversa continua salva.", toast: `"${tit}" fechada`, andando: "O PC está fechando a aba…" }));
 }
-
 function nova() {
-  if (!confirm(`Abrir uma sessão nova no VS Code do PC?
-
-Ela nasce com o RC ligado e aparece no app do Claude.`)) return;
-  pedido("nova", "_nova", { ok: "Sessão nova aberta. No app do Claude, mande como 1ª mensagem: /rename Nome da sessão", toast: "Sessão nova aberta", andando: "O PC está abrindo a sessão…" });
+  perguntar("Abrir uma sessão nova?", "Ela nasce no VS Code do PC com o Remote Control ligado e aparece no app do Claude.", "", "Abrir sessão nova", false,
+    () => pedido("nova", "_nova", { ok: "Sessão nova aberta. No app do Claude, mande como 1ª mensagem: /rename Nome da sessão", toast: "Sessão nova aberta", andando: "O PC está abrindo a sessão…" }));
 }
 
 function mostrarCfg(motivo) {
-  $("#cfg").hidden = false; $("#app").hidden = true; $("#acoes").hidden = true;
-  $("#sub").textContent = motivo ? "Chave recusada pelo GitHub. Cole uma nova." : "Sessões do Claude Code"; $("#sub").className = motivo ? "ruim" : "";
+  $("#cfg").hidden = false; $("#app").hidden = true; $("#barra").hidden = true; $("#recarregar").hidden = true;
+  topo("Conectar ao notebook", motivo ? "O GitHub recusou a chave. Cole uma nova." : "", !!motivo, "");
 }
 function mostrarApp() {
-  $("#cfg").hidden = true; $("#app").hidden = false; $("#acoes").hidden = false;
-  if (!carregou) { esqueletoPC(); esqueletoLista(); }
+  $("#cfg").hidden = true; $("#app").hidden = false; $("#barra").hidden = false; $("#recarregar").hidden = false;
+  if (!carregou) { topo("Conectando", "", false, ""); esqueletoPC(); esqueletoLista(); }
   carregar();
 }
 $("#salvar").onclick = () => { const v = $("#tok").value.trim(); if (v) { setTok(v); $("#tok").value = ""; mostrarApp(); } };
@@ -724,11 +583,11 @@ $("#tok").onkeydown = e => { if (e.key === "Enter") $("#salvar").click(); };
 $("#trocar").onclick = () => mostrarCfg();
 $("#entrarsite").onclick = listaSites;
 $("#recarregar").onclick = () => carregar();
-setInterval(() => { if (!document.hidden && !$("#app").hidden) carregar(); }, 15000);
 $("#nova").onclick = nova;
 $("#filtro").oninput = desenhar;
+$("#folha").onclick = e => { if (e.target === $("#folha")) fecharFolha(); };   // toque fora fecha
+setInterval(() => { if (!document.hidden && !$("#app").hidden) carregar(); }, 15000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("#app").hidden) carregar(); });
-addEventListener("scroll", () => $("#topo").classList.toggle("rolou", scrollY > 4), { passive: true });
 getTok() ? mostrarApp() : mostrarCfg();
 </script>
 </body>
