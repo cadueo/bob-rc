@@ -8,15 +8,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Bob RC">
-<meta name="theme-color" content="#f6f3ef" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#100e0d" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#f6f3ef">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>Bob RC</title>
 <style>
 :root{
-  color-scheme:light dark;
+  color-scheme:light only; /* sempre claro (Dú, astigmatismo) */
   --bg:#f6f3ef;--surface:#ffffff;--surface2:#f9f7f4;--tx:#1b1916;--tx2:#4f4842;--mut:#73695f;
   --bd:rgba(70,45,20,.09);--bd2:rgba(70,45,20,.16);
   --ac:#d0582f;--ac-h:#b94a24;--ac-soft:rgba(208,88,47,.12);--on-ac:#fff;
@@ -29,18 +29,6 @@
   --sk:rgba(70,45,20,.07);--sk2:rgba(70,45,20,.13);
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#100e0d;--surface:#1a1715;--surface2:#211d1a;--tx:#f4efe9;--tx2:#c9c0b6;--mut:#91877d;
-  --bd:rgba(255,235,215,.075);--bd2:rgba(255,235,215,.14);
-  --ac:#ee7a4f;--ac-h:#f48d66;--ac-soft:rgba(238,122,79,.16);--on-ac:#1c0f09;
-  --ok:#4fd08e;--ok-soft:rgba(79,208,142,.13);
-  --warn:#f2b04c;--warn-soft:rgba(242,176,76,.14);
-  --err:#ff7a68;--err-soft:rgba(255,122,104,.13);
-  --neu-soft:rgba(255,235,215,.06);
-  --sh1:0 1px 2px rgba(0,0,0,.35);
-  --sh2:0 1px 2px rgba(0,0,0,.35),0 14px 36px rgba(0,0,0,.35);
-  --sk:rgba(255,235,215,.05);--sk2:rgba(255,235,215,.1);
-}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 html,body{margin:0;background:var(--bg);color:var(--tx)}
@@ -142,6 +130,8 @@ svg{display:block;flex:none}
 @media (hover:hover){.bt.neutro:hover:not(:disabled){background:color-mix(in srgb,var(--ok) 18%,transparent)}}
 .bt.ghost{background:transparent;border-color:var(--bd2);color:var(--tx2);padding:0 14px}
 @media (hover:hover){.bt.ghost:hover:not(:disabled){background:var(--err-soft);border-color:transparent;color:var(--err)}}
+a.bt{text-decoration:none}
+.bt.claro{background:var(--neu-soft);color:var(--tx2)}
 .bt.mudo{background:var(--neu-soft);color:var(--mut)}
 .bt.mudo:disabled{opacity:1}
 #nova{min-height:46px}
@@ -172,6 +162,9 @@ svg{display:block;flex:none}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin-top:6px;font-size:13px;color:var(--mut)}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;padding:2px 9px 2px 8px;border-radius:99px;background:var(--neu-soft);color:var(--tx2);white-space:nowrap}
 .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.agora{color:var(--tx2);font-weight:600}
+.agora.trab{color:var(--ac)}
+.conta2{background:#e6eefb;color:#2f5fa8}.conta2::before{display:none}
 .auto{display:inline-flex;align-items:center;gap:5px;margin-top:7px;font-size:12.5px;font-weight:550;color:var(--ok)}
 .auto svg{width:14px;height:14px}
 .st-ok .sico,.st-ok .badge{background:var(--ok-soft);color:var(--ok)}
@@ -179,8 +172,9 @@ svg{display:block;flex:none}
 .st-cai .sico,.st-cai .badge{background:var(--err-soft);color:var(--err)}
 .st-cai{border-color:color-mix(in srgb,var(--err) 28%,transparent)}
 .st-term .sico,.st-term .badge{background:var(--warn-soft);color:var(--warn)}
+.acts .fim{margin-left:auto}
 .acts{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:auto;flex-wrap:wrap}
-.bt.so-ico{width:44px;padding:0;flex:none;margin-right:auto;background:transparent;border-color:var(--bd2);color:var(--mut)}
+.bt.so-ico{width:44px;padding:0;flex:none;background:transparent;border-color:var(--bd2);color:var(--mut)}
 .bt.so-ico.on{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
 @media (hover:hover){.bt.so-ico:hover:not(:disabled){background:var(--neu-soft);color:var(--tx)}.bt.so-ico.on:hover:not(:disabled){background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}}
 
@@ -323,6 +317,7 @@ const ICON = {
   pausa: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
   sinal: '<path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/>',
   queda: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/><path d="M3 3l18 18"/>',
+  abrir: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/>',
   auto: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
   vazio: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'
 };
@@ -425,6 +420,8 @@ function desenharPC(d, velho) {
     } else mets.push(metrica("code", "VS Code", "Aberto", "Respondendo", "", null, "Motor do VS Code respondendo"));
   }
 
+  for (const a of (Array.isArray(d.avisos) ? d.avisos : [])) alertas.push(["av", String(a)]);
+
   let pill = "Online", pillCls = "ok", cls = "pc";
   if (velho) {
     pill = "Sem sinal"; pillCls = "ruim"; cls += " ruim velho";
@@ -501,8 +498,15 @@ function estado(s) {
   if (s.rc === "caido") return { k: "cai", rot: "RC caído", ico: "queda" };
   if (s.onde !== "claude-vscode") return { k: "term", rot: s.rc === "ligado" ? "No terminal · RC ligado" : "No terminal", ico: "term" };
   if (s.rc === "ligado") return { k: "ok", rot: "RC ligado", ico: "sinal" };
-  return { k: "run", rot: "Rodando", ico: "power" };
+  return { k: "run", rot: "Aberta", ico: "sinal", dica: "Não sei se o Remote Control dela está ligado" };
 }
+/* true = trabalhando, false = esperando o Dú, null = não sei. O status vem do próprio Claude; sem ele, do painel. */
+function trabalhando(s) {
+  if (!s.processo) return null;
+  if (s.status) return s.status === "busy";
+  const p = s.painel; return p && !p.parada ? !!p.ferramenta : null;
+}
+const linkDe = s => s.processo && /^[A-Za-z0-9_-]{8,80}$/.test(s.ponte || "") ? "https://claude.ai/code/" + s.ponte : null;
 
 function botao(cls, icone, txt) { const b = el("button", "bt " + cls); if (icone) b.append(ic(icone)); b.append(el("span", null, txt)); return b; }
 
@@ -515,30 +519,41 @@ function cartao(s) {
   const n = el("h3", "nome", nomeDe(s)); n.title = nomeDe(s);
   const m = el("div", "meta");
   const onde = s.onde === "claude-vscode" ? "VS Code" : s.onde === "cli" ? "Terminal" : null;
-  m.append(el("span", "badge", st.rot), el("span", null, [s.processo && onde && st.k !== "term" ? onde : null, haQuanto(s.ultima)].filter(Boolean).join(" · ")));
+  const bd = el("span", "badge", st.rot); if (st.dica) bd.title = st.dica;
+  const tb = trabalhando(s); m.append(bd);
+  if (tb !== null) m.append(el("span", "agora" + (tb ? " trab" : ""), tb ? "Trabalhando" : "Esperando você"));
+  if (s.conta && s.conta !== 1) m.append(el("span", "badge conta2", s.conta === 2 ? "Conta 2" : "Contas " + s.conta));
+  m.append(el("span", null, [s.processo && onde && st.k !== "term" && tb === null ? onde : null, haQuanto(s.ultima)].filter(Boolean).join(" · ")));
   t.append(n, m);
   if (s.auto) { const a = el("div", "auto"); a.append(ic("auto"), el("span", null, "Religada sozinha às " + s.auto)); t.append(a); }
   top.append(sico, t);
 
   const r = el("div", "msg");
-  const acts = el("div", "acts"), bs = [];
-  if (s.processo && s.onde === "claude-vscode") {
-    const f = botao("ghost", "x", "Fechar"); f.title = "Fechar a aba no VS Code";
-    f.onclick = () => fechar(s); acts.append(f); bs.push(f);
-  }
+  const acts = el("div", "acts"), bs = [], link = linkDe(s);
   if (s.processo && s.onde === "claude-vscode") {
     const aberto = MAQ.chrome === true;
     const cb = el("button", "bt so-ico" + (aberto ? " on" : "")); cb.append(ic("chrome"));
     cb.title = aberto ? "Chrome do PC ligado: a sessão já enxerga o navegador" : "Abrir o Chrome do PC para a sessão usar o navegador";
     cb.setAttribute("aria-label", aberto ? "Chrome ligado" : "Abrir o Chrome");
-    cb.onclick = () => chrome(s); acts.prepend(cb); bs.push(cb);
+    cb.onclick = () => chrome(s); acts.append(cb); bs.push(cb);
   }
-  let b;
+  let b;   // acordar/reiniciar: em destaque só quando é o que falta fazer (parada ou RC caído)
   if (!s.pode_acordar) { b = botao("mudo", "term", "No terminal"); b.dataset.fixo = "1"; }
-  else if (ligado) { b = botao("neutro", "check", "Conectada"); b.title = "RC ligado. Clique só se ela não aparecer no app do Claude"; }
-  else b = botao("pri", "power", "Acordar");
-  b.onclick = () => acordar(s);
-  acts.append(b); bs.push(b);
+  else if (!s.processo || s.rc === "caido") b = botao("pri", "power", "Acordar");
+  else if (link) { b = el("button", "bt so-ico"); b.append(ic("auto")); b.title = "Acordar de novo: só se ela não aparecer no app do Claude"; b.setAttribute("aria-label", "Acordar de novo"); }
+  else b = botao("claro", "power", "Acordar");
+  b.onclick = () => acordar(s); bs.push(b);
+  const reiniciar = b.classList.contains("so-ico");
+  if (reiniciar) acts.append(b);
+  if (s.processo && s.onde === "claude-vscode") {
+    const f = botao("ghost fim", "x", "Fechar"); f.title = "Fechar a aba no VS Code";
+    f.onclick = () => fechar(s); acts.append(f); bs.push(f);
+  }
+  if (!reiniciar) { if (!acts.querySelector(".fim")) b.classList.add("fim"); acts.append(b); }
+  if (link && s.rc !== "caido") {
+    const a = el("a", "bt pri"); a.append(ic("abrir"), el("span", null, "Abrir")); a.href = link; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.title = s.conta === 2 ? "Abre a conversa no Claude (precisa estar com a conta 2)" : "Abre a conversa no Claude"; acts.append(a);
+  }
   c.append(top, r, acts);
   ui[s.id] = { r, bs }; pintar(s.id);
   return c;
@@ -628,8 +643,10 @@ async function pedido(titulo, chave, msgs) {
   aviso(chave, "wait", "Pedido enviado ao PC…");
   try {
     const is = await gh("POST", "/issues", { title: titulo, body: msgs.corpo || "" });
-    for (let k = 1; k <= 60; k++) {
-      await new Promise(x => setTimeout(x, 4000));
+    const t0 = Date.now(), seg = () => Math.round((Date.now() - t0) / 1000);
+    let pegou = false;   // o PC comentou "recebido": está executando, pode demorar mais
+    while (seg() < (pegou ? 900 : 240)) {
+      await new Promise(x => setTimeout(x, seg() < 40 ? 2000 : 4000));
       let i;
       try { i = await gh("GET", "/issues/" + is.number); }
       catch (e) { if (/chave/.test(e.message)) throw e; continue; }   // falha de rede passageira: segue esperando
@@ -638,15 +655,20 @@ async function pedido(titulo, chave, msgs) {
         try { const cs = await gh("GET", `/issues/${is.number}/comments`); if (cs.length && cs[cs.length - 1].body) txt = cs[cs.length - 1].body; } catch (e) {}
         const ok = /^OK/.test(txt);
         delete pendentes[chave];
-        aviso(chave, ok ? "ok" : "err", ok ? msgs.ok : txt, ok ? 8000 : 20000);
+        const extra = ok && (txt.match(/; (a aba velha .*)$/) || [])[1];
+        aviso(chave, ok ? "ok" : "err", ok ? msgs.ok + (extra ? " Atenção: " + extra + "." : "") : txt, ok && !extra ? 8000 : 20000);
         if (ok) toast(msgs.toast);
         carregar(); setTimeout(carregar, 5000); setTimeout(carregar, 15000);
         return;
       }
-      aviso(chave, "wait", `${msgs.andando} ${k * 4} s`);
+      if (i.comments > 0) pegou = true;
+      aviso(chave, "wait", `${pegou || seg() < 12 ? msgs.andando : "Esperando o PC pegar o pedido…"} ${seg()} s`);
     }
     delete pendentes[chave];
-    aviso(chave, "err", "O PC não respondeu em 4 min. O vigia está rodando?", 20000);
+    if (pegou) { aviso(chave, "err", "O PC ainda está nisso há 15 min. Confira a lista daqui a pouco.", 20000); return; }
+    let canc = false;   // pedido esquecido não pode rodar horas depois
+    try { await gh("PATCH", "/issues/" + is.number, { state: "closed" }); canc = true; } catch (e) {}
+    aviso(chave, "err", "O PC não respondeu em 4 min. " + (canc ? "Cancelei o pedido." : "Não consegui cancelar o pedido."), 20000);
   } catch (e) {
     delete pendentes[chave];
     aviso(chave, "err", e.message, 20000);
@@ -655,11 +677,11 @@ async function pedido(titulo, chave, msgs) {
 }
 
 function acordar(s) {
-  const tit = nomeDe(s);
-  if (s.processo && s.rc === "ligado" && !confirm(`"${tit}" já está com o RC ligado.
+  const tit = nomeDe(s), ocup = trabalhando(s) ? "\n\nATENÇÃO: ela está trabalhando agora e vai parar no meio." : "";
+  if (s.processo && s.rc === "ligado" && !confirm(`"${tit}" já está com o RC ligado.${ocup}
 
 Só vale reiniciar se ela não aparecer no app do Claude. Reiniciar mesmo assim?`)) return;
-  if (s.processo && s.rc !== "ligado" && !confirm(`"${tit}" está rodando no VS Code.
+  if (s.processo && s.rc !== "ligado" && !confirm(`"${tit}" está aberta no VS Code.${ocup}
 
 Acordar reinicia o processo dela na mesma aba. A conversa fica salva. Continuar?`)) return;
   pedido("acordar " + s.id, s.id, { corpo: s.titulo || "", ok: "Acordada. Abra no app do Claude.", toast: `"${tit}" acordada`, andando: "O PC está acordando a sessão…" });
@@ -675,7 +697,7 @@ Se "${tit}" não enxerga o navegador, peça a ela para listar os navegadores con
 
 function fechar(s) {
   const tit = nomeDe(s);
-  if (!confirm(`Fechar "${tit}" no VS Code?
+  if (!confirm(`Fechar "${tit}" no VS Code?${trabalhando(s) ? "\n\nATENÇÃO: ela está trabalhando agora." : ""}
 
 O processo é encerrado e a aba fecha. A conversa fica salva em "Conversas recentes" para reabrir depois.`)) return;
   pedido("fechar " + s.id, s.id, { corpo: s.titulo || "", ok: "Fechada. A conversa continua salva.", toast: `"${tit}" fechada`, andando: "O PC está fechando a aba…" });
